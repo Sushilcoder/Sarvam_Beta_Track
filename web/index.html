@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FraudCall Gym — Phase 1</title>
+  <style>
+    :root { color-scheme: light; --ink:#17223d; --teal:#087f78; --mint:#e3f6f2; --line:#d6dce4; --muted:#596579; --paper:#f7f8fa; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .shell { width:min(720px,100%); margin:0 auto; padding:24px 18px 44px; }
+    header { display:flex; align-items:center; gap:14px; margin:4px 0 22px; }
+    .mark { width:52px; height:52px; border-radius:16px; background:var(--teal); color:#fff; display:grid; place-items:center; font-size:27px; }
+    h1 { margin:0; font-size:clamp(1.45rem,4vw,2rem); letter-spacing:-.03em; }
+    .sub { color:var(--muted); margin:2px 0 0; }
+    .badge { display:inline-block; margin-top:6px; padding:3px 9px; border-radius:999px; background:#fff2d6; color:#704c00; font-size:.78rem; font-weight:700; }
+    .notice { border:1px solid #e7d8a7; border-radius:12px; background:#fff9e9; padding:12px 14px; margin:0 0 16px; color:#594918; }
+    .card { background:white; border:1px solid var(--line); border-radius:18px; padding:18px; margin:14px 0; box-shadow:0 3px 12px #16233b08; }
+    label, .label { display:block; font-weight:700; margin:0 0 7px; }
+    select, textarea, input[type=file] { width:100%; border:1px solid #b9c3d0; border-radius:11px; background:#fff; color:var(--ink); font:inherit; padding:12px; }
+    select { margin-bottom:14px; }
+    textarea { min-height:112px; resize:vertical; }
+    button { border:0; border-radius:11px; background:var(--teal); color:white; font:700 1rem/1.2 inherit; padding:13px 17px; cursor:pointer; }
+    button:hover { filter:brightness(.94); }
+    button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline:3px solid #77c8c0; outline-offset:2px; }
+    .secondary { background:#fff; color:var(--ink); border:1px solid #aab5c2; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .audio-box { display:flex; align-items:center; gap:13px; background:var(--mint); padding:14px; border-radius:14px; }
+    .play-mark { width:42px; height:42px; flex:0 0 42px; border-radius:50%; display:grid; place-items:center; background:var(--teal); color:white; }
+    .audio-info { min-width:0; flex:1; }
+    audio { width:100%; margin-top:10px; }
+    .hint { margin:7px 0 0; color:var(--muted); font-size:.9rem; }
+    details { margin-top:14px; }
+    summary { cursor:pointer; font-weight:700; }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f4f6f8; border-radius:10px; padding:12px; font:inherit; font-size:.94rem; }
+    .result { display:none; }
+    .result.show { display:block; }
+    .score { font-size:1.15rem; font-weight:800; margin:0 0 8px; }
+    .result ul { margin:8px 0 0; padding-left:22px; }
+    .good { color:#12664d; }
+    .missed { color:#795317; }
+    .small { color:var(--muted); font-size:.88rem; }
+    @media (max-width:480px) { .shell { padding:16px 12px 30px; } .card { padding:15px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="mark" aria-hidden="true">☎</div>
+      <div>
+        <h1>FraudCall Gym</h1>
+        <p class="sub">Practice spotting the warning signs in fictional calls.</p>
+        <span class="badge">Phase 1 · Local prototype</span>
+      </div>
+    </header>
+
+    <div class="notice"><strong>Training only:</strong> these scenarios are fictional. Never share real passwords, OTPs, or payment details.</div>
+
+    <section class="card" aria-label="Practice scenario">
+      <label for="language">Choose language</label>
+      <select id="language">
+        <option value="en">English (available in this prototype)</option>
+        <option value="hi" disabled>Hindi (planned for Phase 2)</option>
+      </select>
+
+      <label for="scenario">Choose scenario</label>
+      <select id="scenario"></select>
+
+      <div class="audio-box">
+        <div class="play-mark" aria-hidden="true">▶</div>
+        <div class="audio-info">
+          <strong>Practice call</strong>
+          <div id="scenarioShort" class="small"></div>
+        </div>
+      </div>
+      <label for="clip" style="margin-top:14px">Load the matching generated audio clip</label>
+      <input id="clip" type="file" accept="audio/*">
+      <audio id="player" controls hidden></audio>
+      <p id="audioStatus" class="hint">Choose the WAV you generated for this scenario. The file stays in your browser.</p>
+
+      <details>
+        <summary>Clip script for the project builder</summary>
+        <p class="hint">Copy this script into the project’s <code>input.txt</code>, generate a WAV, then load that WAV above. Learners should not see this script during a real practice round.</p>
+        <pre id="script"></pre>
+        <button id="copyScript" type="button" class="secondary">Copy script</button>
+      </details>
+    </section>
+
+    <section class="card">
+      <label for="answer">What sounded suspicious?</label>
+      <textarea id="answer" placeholder="Type the warning signs you noticed..."></textarea>
+      <div class="actions">
+        <button id="check" type="button">Check my answer</button>
+        <button id="reset" type="button" class="secondary">Try another round</button>
+      </div>
+    </section>
+
+    <section id="result" class="card result" aria-live="polite"></section>
+    <p class="small">Phase 1 scoring is a simple local keyword check for the prototype. It is not a real-world fraud detector.</p>
+  </main>
+
+  <script>
+    const scenarios = {
+      parcel: {
+        name: "Fake parcel fee",
+        short: "A caller claims a parcel is held and demands quick payment.",
+        script: "Namaste. Your parcel is being held because a small delivery fee is pending. Pay within ten minutes using the link I am sending, or your package will be returned. Please do not call the courier office; I can resolve this now.",
+        flags: [
+          { label: "Unexpected payment request", keys: ["payment", "pay", "fee", "money", "transfer"] },
+          { label: "Pressure to act quickly", keys: ["urgency", "urgent", "quickly", "ten minutes", "deadline", "pressure", "immediately"] },
+          { label: "Suspicious link or blocked verification", keys: ["link", "don't call", "do not call", "verify", "independent", "courier office"] }
+        ]
+      },
+      bank: {
+        name: "Fake bank KYC call",
+        short: "A caller claims an account will be frozen unless the listener shares a code.",
+        script: "Your bank profile will be frozen today unless you verify your KYC now. Read me the code that just arrived on your phone. Do not hang up; I will stay and help you finish.",
+        flags: [
+          { label: "Threat of account closure", keys: ["frozen", "freeze", "account", "threat", "close"] },
+          { label: "Request for an OTP or verification code", keys: ["otp", "code", "password", "pin"] },
+          { label: "Pressure to stay on the call", keys: ["do not hang up", "don't hang up", "stay on", "pressure", "urgency", "urgent"] }
+        ]
+      },
+      prize: {
+        name: "Fake prize fee",
+        short: "A caller promises a prize but asks for money and secrecy first.",
+        script: "You have won a smartphone. To release it, transfer a refundable registration fee today. Do not tell anyone yet; the offer expires soon.",
+        flags: [
+          { label: "Prize that was not expected", keys: ["won", "prize", "winner", "unexpected"] },
+          { label: "Upfront fee to receive the prize", keys: ["fee", "pay", "payment", "transfer", "money"] },
+          { label: "Urgency or secrecy", keys: ["today", "expires", "soon", "secret", "do not tell", "don't tell", "pressure"] }
+        ]
+      }
+    };
+
+    const scenarioSelect = document.getElementById("scenario");
+    const scriptEl = document.getElementById("script");
+    const scenarioShort = document.getElementById("scenarioShort");
+    const answerEl = document.getElementById("answer");
+    const resultEl = document.getElementById("result");
+    const player = document.getElementById("player");
+    const clipInput = document.getElementById("clip");
+    const audioStatus = document.getElementById("audioStatus");
+    let clipUrl = null;
+
+    for (const [id, item] of Object.entries(scenarios)) {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = item.name;
+      scenarioSelect.append(option);
+    }
+
+    function currentScenario() { return scenarios[scenarioSelect.value]; }
+    function updateScenario() {
+      const item = currentScenario();
+      scriptEl.textContent = item.script;
+      scenarioShort.textContent = item.short;
+      answerEl.value = "";
+      resultEl.classList.remove("show");
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+      player.hidden = true;
+      clipInput.value = "";
+      audioStatus.textContent = "Choose the WAV you generated for this scenario. The file stays in your browser.";
+      if (clipUrl) { URL.revokeObjectURL(clipUrl); clipUrl = null; }
+    }
+    scenarioSelect.addEventListener("change", updateScenario);
+    updateScenario();
+
+    clipInput.addEventListener("change", () => {
+      const file = clipInput.files && clipInput.files[0];
+      if (!file) return;
+      if (clipUrl) URL.revokeObjectURL(clipUrl);
+      clipUrl = URL.createObjectURL(file);
+      player.src = clipUrl;
+      player.hidden = false;
+      audioStatus.textContent = `Loaded ${file.name}`;
+    });
+
+    document.getElementById("copyScript").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentScenario().script);
+        document.getElementById("copyScript").textContent = "Copied";
+        setTimeout(() => document.getElementById("copyScript").textContent = "Copy script", 1400);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(scriptEl);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand("copy");
+        selection.removeAllRanges();
+        audioStatus.textContent = "Script copied. Paste it into input.txt to generate the matching clip.";
+      }
+    });
+
+    document.getElementById("check").addEventListener("click", () => {
+      const response = answerEl.value.trim().toLowerCase();
+      if (!response) {
+        answerEl.focus();
+        resultEl.innerHTML = "<p class='score'>Type one or more warning signs first.</p>";
+        resultEl.classList.add("show");
+        return;
+      }
+      const item = currentScenario();
+      const found = item.flags.filter(flag => flag.keys.some(key => response.includes(key)));
+      const missed = item.flags.filter(flag => !found.includes(flag));
+      resultEl.innerHTML = `<p class="score">Result: ${found.length} of ${item.flags.length} warning signs found</p>`;
+      if (found.length) {
+        resultEl.innerHTML += `<strong class="good">You noticed:</strong><ul>${found.map(flag => `<li>${flag.label}</li>`).join("")}</ul>`;
+      }
+      if (missed.length) {
+        resultEl.innerHTML += `<strong class="missed">Also watch for:</strong><ul>${missed.map(flag => `<li>${flag.label}</li>`).join("")}</ul>`;
+      }
+      resultEl.classList.add("show");
+    });
+
+    document.getElementById("reset").addEventListener("click", () => {
+      updateScenario();
+      answerEl.focus();
+    });
+  </script>
+</body>
+</html>
