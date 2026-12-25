@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FraudCall Gym — Phase 1</title>
+  <title>FraudCall Gym — Phase 2</title>
   <style>
     :root { color-scheme: light; --ink:#17223d; --teal:#087f78; --mint:#e3f6f2; --line:#d6dce4; --muted:#596579; --paper:#f7f8fa; }
     * { box-sizing:border-box; }
@@ -50,7 +50,7 @@
       <div>
         <h1>FraudCall Gym</h1>
         <p class="sub">Practice spotting the warning signs in fictional calls.</p>
-        <span class="badge">Phase 1 · Local prototype</span>
+        <span class="badge">Phase 2 · Sarvam-powered prototype</span>
       </div>
     </header>
 
@@ -60,7 +60,7 @@
       <label for="language">Choose language</label>
       <select id="language">
         <option value="en">English (available in this prototype)</option>
-        <option value="hi" disabled>Hindi (planned for Phase 2)</option>
+        <option value="hi">Hindi</option>
       </select>
 
       <label for="scenario">Choose scenario</label>
@@ -76,11 +76,13 @@
       <label for="clip" style="margin-top:14px">Load the matching generated audio clip</label>
       <input id="clip" type="file" accept="audio/*">
       <audio id="player" controls hidden></audio>
-      <p id="audioStatus" class="hint">Choose the WAV you generated for this scenario. The file stays in your browser.</p>
+      <p id="audioStatus" class="hint">Generate a clip with Sarvam, or load a WAV you already made. The selected file stays in your browser.</p>
+      <div class="actions"><button id="generate" type="button">Generate clip with Sarvam</button></div>
+      <p id="generatedText" class="hint" hidden></p>
 
       <details>
         <summary>Clip script for the project builder</summary>
-        <p class="hint">Copy this script into the project’s <code>input.txt</code>, generate a WAV, then load that WAV above. Learners should not see this script during a real practice round.</p>
+        <p class="hint">This is the English source script. The Generate button uses Mayura for Hindi and Bulbul v4 Pro for speech. Learners should not see the script during a real practice round.</p>
         <pre id="script"></pre>
         <button id="copyScript" type="button" class="secondary">Copy script</button>
       </details>
@@ -89,6 +91,7 @@
     <section class="card">
       <label for="answer">What sounded suspicious?</label>
       <textarea id="answer" placeholder="Type the warning signs you noticed..."></textarea>
+      <p class="small">Phase 2 feedback checks English keywords. Hindi answer matching is planned for a later phase.</p>
       <div class="actions">
         <button id="check" type="button">Check my answer</button>
         <button id="reset" type="button" class="secondary">Try another round</button>
@@ -162,10 +165,11 @@
       player.load();
       player.hidden = true;
       clipInput.value = "";
-      audioStatus.textContent = "Choose the WAV you generated for this scenario. The file stays in your browser.";
+      audioStatus.textContent = "Generate a clip with Sarvam, or load a WAV you already made. The selected file stays in your browser.";
       if (clipUrl) { URL.revokeObjectURL(clipUrl); clipUrl = null; }
     }
     scenarioSelect.addEventListener("change", updateScenario);
+    document.getElementById("language").addEventListener("change", updateScenario);
     updateScenario();
 
     clipInput.addEventListener("change", () => {
@@ -191,7 +195,39 @@
         selection.addRange(range);
         document.execCommand("copy");
         selection.removeAllRanges();
-        audioStatus.textContent = "Script copied. Paste it into input.txt to generate the matching clip.";
+        audioStatus.textContent = "Source script is available above. Use Generate clip with Sarvam to make the matching clip.";
+      }
+    });
+
+    document.getElementById("generate").addEventListener("click", async () => {
+      const button = document.getElementById("generate");
+      const generatedText = document.getElementById("generatedText");
+      button.disabled = true;
+      button.textContent = "Generating...";
+      audioStatus.textContent = "Sending the selected fictional script to Sarvam...";
+      generatedText.hidden = true;
+      try {
+        const response = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scenario: scenarioSelect.value, language: document.getElementById("language").value })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Clip generation failed.");
+        player.src = data.audio_url;
+        player.hidden = false;
+        player.load();
+        audioStatus.textContent = `Generated ${currentScenario().name} clip with Sarvam.`;
+        generatedText.textContent = `Spoken text: ${data.spoken_text}`;
+        generatedText.hidden = false;
+        if (data.warnings && data.warnings.length) {
+          audioStatus.textContent += ` Sarvam warning: ${data.warnings.join("; ")}`;
+        }
+      } catch (error) {
+        audioStatus.textContent = error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "Generate clip with Sarvam";
       }
     });
 
@@ -223,3 +259,6 @@
   </script>
 </body>
 </html>
+
+
+
