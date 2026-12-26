@@ -13,9 +13,28 @@ The browser can generate scenario clips through a local Python server:
 
 Generation runs only after the user selects **Generate clip with Sarvam**. The server reads `SARVAM_API_KEY` from its environment and binds to `127.0.0.1`; the browser never receives the key. Each generation makes one Bulbul request, and Hindi also makes one Mayura request. API use may consume Sarvam account credits.
 
+## Audio fraud analysis
+
+The portal accepts standard WAV uploads up to 30 seconds and 10 MB. It checks duration in the browser and again on the server. Saaras v4 transcribes in one of 23 supported languages or auto-detects; Sarvam Translate converts non-English transcripts to English for Sarvam 105B and Prism. The result includes the transcript, an explanation, a low/medium/high risk choice with probabilities, and optional Bulbul narration in English or Hindi. Voice origin is always shown as unverified; this flow does not detect human versus AI voices.
+
+Audio analysis uses the Saaras REST endpoint, so clips over 30 seconds are rejected. The other Indian languages can still be transcribed and assessed, but this prototype does not narrate results in all Bulbul languages.
+
+## Sarvam Voice Agents browser practice
+
+The practice page includes a live voice-coach panel powered by the Sarvam Voice Agents Web SDK. It uses the committed agent `Conversatio-261c30ca-987c`, starts from a learner's button click, and supports microphone mute/end controls plus a live transcript. The browser SDK requests a short-lived signed WebSocket URL through the local Python server; the Python server adds `X-API-Key` from `SARVAM_API_KEY`, so the key is not included in browser files.
+
+Build the browser bundle after installing Python requirements:
+
+```powershell
+npm install
+npm run build
+```
+
+Voice sessions make requests to Sarvam and may use account credits. This proxy is for the local development server only; it is not an authenticated public production proxy.
+
 ## Phase 1 prototype
 
-The app provides three fictional practice scenarios, audio playback, an answer box, and local keyword-based feedback. Use fictional scenarios only; never enter real passwords, OTPs, payment details, or personal information. The app does not record calls or evaluate real callers.
+The app provides three fictional scenarios, a guided listen-answer-review flow, clip generation status, hints, session progress, replay and next-scenario actions, and local keyword feedback in English or Hindi. Use fictional scenarios only; never enter real passwords, OTPs, payment details, or personal information. The app does not record calls or evaluate real callers.
 
 Phase 1 uses Bulbul v4 Pro through `src/generate_speech.py` for manually generated clips. Phase 2 adds direct generation through the browser app.
 
@@ -26,9 +45,13 @@ Sarvam_beta/
 ├── audio/                 # Generated WAV clips
 ├── src/
 │   ├── generate_speech.py # Manual Bulbul v4 Pro clip generator
-│   └── server.py          # Local app server; Mayura + Bulbul generation
+│   └── server.py          # Local app server, API routes, Voice Agents proxy
 ├── web/
-│   └── index.html         # FraudCall Gym browser app
+│   ├── index.html         # FraudCall Gym browser app source
+│   └── src/voice-agent.ts # Browser Voice Agents SDK integration
+├── package.json           # Sarvam Web SDK and Vite build script
+├── package-lock.json      # Resolved npm dependencies
+├── vite.config.js         # Builds web/ into web/dist/
 ├── input.txt              # Text for the manual generator
 ├── requirements.txt       # Python dependencies
 └── README.md
@@ -50,23 +73,25 @@ Open PowerShell in the project root (`D:\Sarvam_beta`) and install dependencies:
 python -m pip install -r .\requirements.txt
 ```
 
-Set your API key in the current terminal session:
+Create the local environment file from the template:
 
 ```powershell
-$env:SARVAM_API_KEY = "your-sarvam-api-key"
+Copy-Item .\.env.example .\.env
+notepad .\.env
 ```
 
-For future sessions, you can set it persistently with `setx SARVAM_API_KEY "your-sarvam-api-key"`, then close and reopen the VS Code terminal. `setx` does not update terminals that are already open. Never paste the key into source code or commit it to Git.
+Replace `your_sarvam_api_key_here` with the key from Sarvam Voice Agents API keys. The server loads `.env` at startup. `.env` is ignored by Git; never commit it or paste the key into chat.
 
 ## Run the app
 
-From the project root, with `SARVAM_API_KEY` set in that same PowerShell terminal, run:
+From the project root, install dependencies and run:
 
 ```powershell
+python -m pip install -r .\requirements.txt
 python .\src\server.py
 ```
 
-Open `http://localhost:8000/web/` in your browser. Choose a scenario and language, then select **Generate clip with Sarvam**. Stop the server with `Ctrl+C`. The server is for local development and is not configured for public deployment.
+Open `http://localhost:8000/web/dist/` in your browser. Choose a scenario and language, then select **Generate clip with Sarvam** or **Start voice practice**. The browser will ask for microphone access when starting the voice coach. Stop the server with `Ctrl+C`. The server is for local development and is not configured for public deployment.
 
 ## Generate and review a clip
 
@@ -80,9 +105,10 @@ You can also use `src/generate_speech.py` to generate a clip manually from `inpu
 ## Current limitations
 
 - Hindi clip generation uses Mayura and Bulbul; other languages are planned.
-- Phase 2 answer scoring checks English keywords only. Hindi answer matching is planned for a later phase.
+- Answer feedback uses a small English and Hindi keyword list; it can miss valid answers or misread wording.
 - Feedback is a simple local keyword check, not an AI assessment or real-world fraud detector.
 - Bulbul v4 Pro has limited access. If the API returns `422`, ask your Sarvam contact to enable Pro.
+- Sarvam risk scores are assistive signals, not proof of fraud. Review the transcript and explanation before acting.
 - The app calls Sarvam only when the user presses the generate button. It does not send learner answers to Sarvam.
 
 ## Development phases
@@ -98,4 +124,6 @@ You can also use `src/generate_speech.py` to generate a clip manually from `inpu
 - [Bulbul v4 Pro](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/bulbul-v4-pro)
 - [Text translation API](https://docs.sarvam.ai/api/api-guides-tutorials/text-processing/translation)
 - [Build with AI agents](https://docs.sarvam.ai/api/developer-tools/build-with-ai.md)
-- [Sarvam API quickstart](https://docs.sarvam.ai/api/getting-started/quickstart)
+- [Sarvam Voice Agents Web SDK](https://docs.sarvam.ai/voice-agents/deploy/sdks/web)
+- [Deploy a voice agent with code](https://docs.sarvam.ai/voice-agents/deploy/deploy-with-code)
+- [Sarvam API quickstart](https://docs.sarvam.ai/api/getting-started/quickstart)\n

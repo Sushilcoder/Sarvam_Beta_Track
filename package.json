@@ -1,0 +1,15 @@
+{
+  "name": "fraudcall-gym",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build --config vite.config.js"
+  },
+  "dependencies": {
+    "@sarvam/voice-agents-sdk": "latest"
+  },
+  "devDependencies": {
+    "vite": "6.4.6"
+  }
+}
