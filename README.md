@@ -4,14 +4,14 @@ FraudCall Gym is a multilingual fraud-awareness training prototype. Learners lis
 
 The project is for Sarvam AI's **Beta Testers — Early Exclusive Access** track. It explores how Sarvam speech and language products can support Indian-language security awareness and provides a small harness for testing generated scenario audio.
 
-## Phase 2: Sarvam-powered clip generation
+## Sarvam-powered clips
 
 The browser can generate scenario clips through a local Python server:
 
-- **English:** Bulbul v4 Pro speaks the selected fictional script.
-- **Hindi:** Mayura (`mayura:v1`) translates the English script to Hindi, then Bulbul v4 Pro speaks the translated text.
+- **English:** Bulbul v4 Flash speaks the selected fictional script.
+- **Hindi:** Mayura (`mayura:v1`) translates the English script to Hindi, then Bulbul v4 Flash speaks it.
 
-Generation runs only after the user selects **Generate clip with Sarvam**. The server reads `SARVAM_TTS_API_KEY` from `.env` and binds to `127.0.0.1`; the browser never receives the key. Each generation makes one Bulbul request, and Hindi also makes one Mayura request. API use may consume Sarvam account credits.
+Generation runs only after the user selects **Generate clip with Sarvam**. The server reads `SARVAM_API_KEY` from `.env` and binds to `127.0.0.1`; the browser never receives the key. Each generation makes one Bulbul request, and Hindi also makes one Mayura request. API use may consume Sarvam account credits.
 
 ## Audio fraud analysis
 
@@ -19,9 +19,17 @@ The portal accepts standard WAV uploads up to 30 seconds and 10 MB. It checks du
 
 Audio analysis uses the Saaras REST endpoint, so clips over 30 seconds are rejected. The other Indian languages can still be transcribed and assessed, but this prototype does not narrate results in all Bulbul languages.
 
-## Sarvam Voice Agents browser practice
+## Voice practice and language stress test
 
-The practice page includes a live voice-coach panel powered by the Sarvam Voice Agents Web SDK. It uses the committed agent `Conversatio-261c30ca-987c`, starts from a learner's button click, and supports microphone mute/end controls plus a live transcript. The browser SDK requests a short-lived signed WebSocket URL through the local Python server; the Python server adds `X-API-Key` from `SARVAM_VOICE_AGENT_API_KEY`, so the key is not included in browser files.
+The practice page includes a live voice-coach panel powered by the Sarvam Voice Agents Web SDK. It uses the committed agent `Conversatio-261c30ca-987c`, starts from a learner's button click, and supports microphone mute/end controls plus a live transcript. The browser SDK requests a short-lived signed WebSocket URL through the local Python server; the Python server adds `X-API-Key` from `SARVAM_VOICE_AGENT_API_KEY`, so the key is not included in browser files. After a session, the learner can separately opt in to send its text transcript to 105B and Prism for coaching feedback.
+
+The **Beta model lab** creates an English and selected-language version of a built-in fictional scenario. It uses Sarvam Translate, Bulbul v4 Flash, Saaras v4, Sarvam 105B, and Prism to compare translation, transcription, and warning-sign scores. The learner can optionally make one additional Token Factory comparison with `glm5.3`; this can use Sarvam credits. The results can be copied as a beta report for Cowork or tester notes. The report is copied locally; there is no direct Cowork API integration.
+
+## Message and reflection tools
+
+The Document AI panel accepts a PDF or screenshot and extracts text with Sarvam Vision, then sends that text to 105B and Prism for a warning-sign review. The learner must check a consent box before the file is sent. The local app does not save the uploaded file. Avoid uploading personal, account, ID, password, OTP, or payment information.
+
+Dictate records a short reflection (up to 30 seconds) and can place its clean text into the practice answer box. It sends the recording to Sarvam only after the learner opts in. Content Studio can dub a built-in fictional English scenario into a selected Indian language; the UI requires a confirmation and shows the generated audio and subtitles when available. Dubbing may consume account credits.
 
 Build the browser bundle after installing Python requirements:
 
@@ -32,11 +40,11 @@ npm run build
 
 Voice sessions make requests to Sarvam and may use account credits. This proxy is for the local development server only; it is not an authenticated public production proxy.
 
-## Phase 1 prototype
+## Practice prototype
 
 The app provides three fictional scenarios, a guided listen-answer-review flow, clip generation status, hints, session progress, replay and next-scenario actions, and local keyword feedback in English or Hindi. Use fictional scenarios only; never enter real passwords, OTPs, payment details, or personal information. The app does not record calls or evaluate real callers.
 
-Phase 1 uses Bulbul v4 Pro through `src/generate_speech.py` for manually generated clips. Phase 2 adds direct generation through the browser app.
+The project uses Bulbul v4 Flash through `src/generate_speech.py` for manually generated clips and through the browser app for practice and language stress tests.
 
 ## Project structure
 
@@ -44,8 +52,8 @@ Phase 1 uses Bulbul v4 Pro through `src/generate_speech.py` for manually generat
 Sarvam_beta/
 ├── audio/                 # Generated WAV clips
 ├── src/
-│   ├── generate_speech.py # Manual Bulbul v4 Pro clip generator
-│   └── server.py          # Local app server, API routes, Voice Agents proxy
+│   ├── generate_speech.py # Manual Bulbul v4 Flash clip generator
+│   └── server.py          # Local app server, Sarvam routes, Voice Agents proxy
 ├── web/
 │   ├── index.html         # FraudCall Gym browser app source
 │   └── src/voice-agent.ts # Browser Voice Agents SDK integration
@@ -60,11 +68,11 @@ Sarvam_beta/
 ## Requirements
 
 - Python 3.9 or later
-- A Sarvam TTS API key for Bulbul and Mayura
+- A Sarvam API key for Sarvam models and services
 - A Sarvam Voice Agents API key for live browser practice
-- Bulbul v4 Pro enabled for your Sarvam account
+- Bulbul v4 Flash enabled for your Sarvam account
 
-The project uses `sarvamai==0.1.54a1`, the SDK version specified by the Bulbul v4 Pro guide.
+The project uses `sarvamai==0.1.54a1`, which includes the Document AI and Dubbing SDK methods used here.
 
 ## Setup
 
@@ -81,7 +89,7 @@ Copy-Item .\.env.example .\.env
 notepad .\.env
 ```
 
-Put the Bulbul/Mayura key in `SARVAM_TTS_API_KEY` and the Voice Agents key in `SARVAM_VOICE_AGENT_API_KEY`. The server loads `.env` at startup. `.env` is ignored by Git; never commit it or paste either key into chat.
+Put your regular Sarvam API key in `SARVAM_API_KEY` and the Voice Agents key in `SARVAM_VOICE_AGENT_API_KEY`. The server loads `.env` at startup. `.env` is ignored by Git; never commit it or paste either key into chat.
 
 ## Run the app
 
@@ -101,28 +109,32 @@ Open `http://localhost:8000/web/dist/` in your browser. Choose a scenario and la
 3. Listen to the audio. The text sent to speech appears below the player for review.
 4. Enter the warning signs you noticed and select **Check my answer**.
 
-You can also use `src/generate_speech.py` to generate a clip manually from `input.txt`. Bulbul v4 Pro supports up to 500 characters per request, including tags. English uses `aparna_en_companion`; Hindi uses `aparna_hi_customer` in the browser integration.
+You can also use `src/generate_speech.py` to generate a clip manually from `input.txt`.
 
 ## Current limitations
 
-- Hindi clip generation uses Mayura and Bulbul; other languages are planned.
+- The language stress test covers the 11 current Bulbul v4 Flash languages. The Saaras and Document AI panels support 23 text/audio languages where the API supports them.
 - Answer feedback uses a small English and Hindi keyword list; it can miss valid answers or misread wording.
-- Feedback is a simple local keyword check, not an AI assessment or real-world fraud detector.
-- Bulbul v4 Pro has limited access. If the API returns `422`, ask your Sarvam contact to enable Pro.
+- Local answer feedback uses keyword matching; optional AI feedback is available after an explicit learner opt-in.
+- Content Studio dubbing is asynchronous and can take several minutes. Dubbing availability and credit balance depend on the Sarvam account.
 - Sarvam risk scores are assistive signals, not proof of fraud. Review the transcript and explanation before acting.
-- The app calls Sarvam only when the user presses the generate button. It does not send learner answers to Sarvam.
+- The app sends data only when the learner selects a Sarvam feature. Message files, Dictate recordings, and voice transcripts require separate consent controls.
 
 ## Development phases
 
-1. **Local prototype:** scenario selection, audio playback, answer entry, and basic feedback. *(Complete.)*
-2. **Sarvam audio workflow:** Mayura Hindi translation and Bulbul v4 Pro speech generation from the app. *(Current phase.)*
-3. **Speech and languages:** add spoken answers and additional language coverage using Saaras and Sarvam language products.
-4. **Evaluation:** compare scoring with Sarvam decision/LLM products and build a beta feedback dashboard.
-5. **Pilot and polish:** improve accessibility, review scenarios, reliability, privacy, and run a small feedback pilot.
+1. **Practice:** fictional scenarios, generated audio, and local answer feedback. *(Complete.)*
+2. **Multilingual workflow:** Saaras, Translate, 105B, Prism, and Bulbul analysis. *(Complete.)*
+3. **Beta stress lab:** language comparisons, Token Factory review, Dictate reflection, and Cowork-ready reports. *(Implemented; requires API access.)*
+4. **Document and dubbing:** Document AI message review and Content Studio dubbing. *(Implemented; requires API access and credits.)*
+5. **Pilot and polish:** test with a small group, review accessibility, and improve reliability and privacy based on feedback.
 
 ## Sarvam documentation
 
-- [Bulbul v4 Pro](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/bulbul-v4-pro)
+- [Sarvam models](https://docs.sarvam.ai/api/getting-started/models)
+- [Dictate](https://docs.sarvam.ai/api/api-guides-tutorials/dictate/overview)
+- [Document AI](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/overview)
+- [Content Studio dubbing](https://docs.sarvam.ai/creative/api/dubbing/overview)
+- [Token Factory](https://docs.sarvam.ai/api/token-factory)
 - [Text translation API](https://docs.sarvam.ai/api/api-guides-tutorials/text-processing/translation)
 - [Build with AI agents](https://docs.sarvam.ai/api/developer-tools/build-with-ai.md)
 - [Sarvam Voice Agents Web SDK](https://docs.sarvam.ai/voice-agents/deploy/sdks/web)

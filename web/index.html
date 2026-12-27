@@ -392,6 +392,26 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
+    .lab-grid { margin: 18px 0 24px; }
+    .lab-options { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .check-row { display:flex; align-items:flex-start; gap:9px; margin:12px 0; color:#b4c9d0; font-size:.88rem; }
+    .check-row input { flex:0 0 auto; width:18px; height:18px; accent-color:#20c8b6; }
+    .lab-output { margin-top:16px; }
+    .lab-output:empty { display:none; }
+    .lab-audio { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:14px 0; }
+    .lab-audio article { min-width:0; padding:12px; border:1px solid #294251; border-radius:14px; background:#0b1824; }
+    .lab-audio strong { display:block; margin-bottom:6px; }
+    .lab-audio audio { margin-top:4px; }
+    .metric-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:9px; margin:12px 0; }
+    .metric { border:1px solid #294653; border-radius:12px; padding:10px 12px; background:#0b1824; }
+    .metric strong { display:block; color:#6ce7d4; font-size:.8rem; }
+    .metric span { color:#d8e9ed; }
+    .upload-consent { margin:12px 0; padding:11px 12px; border:1px solid #66502d; border-radius:12px; background:#24251f; color:#f1d9a1; font-size:.84rem; }
+    .upload-consent input { accent-color:#20c8b6; margin-right:7px; }
+    .reflection-controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .result-link { display:inline-flex; margin:7px 8px 0 0; color:#65e4d2; font-weight:750; }
+    .lab-note { color:#9aafbb; font-size:.82rem; }
+    @media (max-width:680px) { .lab-options { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -438,14 +458,19 @@
 
     <section id="how-it-works" class="product-section" aria-labelledby="howHeading">
       <div class="section-heading">
-        <div><p class="section-kicker">How it works</p><h2 id="howHeading">A clear path from audio to insight</h2><p>Five Sarvam products support transcription, translation, risk review, and spoken guidance.</p></div>
+          <div><p class="section-kicker">How it works</p><h2 id="howHeading">A clear path from practice to insight</h2><p>Ten Sarvam products power scenario generation, live practice, multilingual review, and beta-model comparisons.</p></div>
       </div>
       <div class="model-grid">
-        <article class="model-card"><span class="model-icon">01</span><h3>Saaras</h3><p>Transcribes a short uploaded call and detects its language.</p></article>
-        <article class="model-card"><span class="model-icon">02</span><h3>Translate</h3><p>Converts supported transcripts to English for consistent review.</p></article>
-        <article class="model-card"><span class="model-icon">03</span><h3>Sarvam 105B</h3><p>Explains phrases that may signal pressure, payment, or credential risk.</p></article>
-        <article class="model-card"><span class="model-icon">04</span><h3>Prism</h3><p>Returns a low, medium, or high concern choice with probabilities.</p></article>
-        <article class="model-card"><span class="model-icon">05</span><h3>Bulbul</h3><p>Reads the result aloud when a supported output voice is selected.</p></article>
+        <article class="model-card"><span class="model-icon">01</span><h3>Saaras v4</h3><p>Transcribes submitted call audio and identifies the language.</p></article>
+        <article class="model-card"><span class="model-icon">02</span><h3>Mayura + Translate</h3><p>Creates scenario language variants and normalizes transcripts.</p></article>
+        <article class="model-card"><span class="model-icon">03</span><h3>Sarvam 105B</h3><p>Explains warning signs and gives practice feedback.</p></article>
+        <article class="model-card"><span class="model-icon">04</span><h3>Prism</h3><p>Scores fictional warning signs and risk dimensions.</p></article>
+        <article class="model-card"><span class="model-icon">05</span><h3>Bulbul v4 Flash</h3><p>Speaks fictional scenarios in supported languages.</p></article>
+        <article class="model-card"><span class="model-icon">06</span><h3>Token Factory</h3><p>Optionally compares a second model’s review with 105B.</p></article>
+        <article class="model-card"><span class="model-icon">07</span><h3>Dictate</h3><p>Turns a short spoken learner reflection into clean text.</p></article>
+        <article class="model-card"><span class="model-icon">08</span><h3>Document AI</h3><p>Extracts text from a message screenshot or PDF.</p></article>
+        <article class="model-card"><span class="model-icon">09</span><h3>Voice Agents</h3><p>Hosts a live fictional fraud-awareness practice session.</p></article>
+        <article class="model-card"><span class="model-icon">10</span><h3>Content Studio</h3><p>Dubs built-in fictional clips for language practice.</p></article>
       </div>
       <div class="language-band"><strong>Audio analysis · 23 languages</strong><div class="language-pills"><span>Hindi</span><span>English</span><span>Bengali</span><span>Tamil</span><span>Telugu</span><span>Gujarati</span><span>Kannada</span><span>Malayalam</span><span>Marathi</span><span>Punjabi</span><span>Odia</span><span>+ 11 more</span></div></div>
     </section>
@@ -493,6 +518,31 @@
       <section id="analysisResult" class="result card analysis-result" aria-live="polite"></section>
     </section>
 
+    <div class="grid lab-grid">
+      <section id="stressLab" class="content-card" aria-labelledby="stressHeading">
+        <div class="card-head"><div><p class="section-kicker">Beta model lab</p><h3 id="stressHeading">Stress-test one scenario across languages</h3><p>Compare the same fictional warning signs after translation, then review the language versions with Sarvam models.</p></div><span class="number-tag">Text-only test</span></div>
+        <div class="lab-options">
+          <div><label for="stressScenario">Scenario</label><select id="stressScenario"></select></div>
+          <div><label for="stressLanguage">Compare with</label><select id="stressLanguage"><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="mr-IN">Marathi</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option></select></div>
+        </div>
+        <label class="check-row"><input id="includeTokenFactory" type="checkbox"><span>Also compare with Token Factory GLM-5.3. This makes one additional model request and may use account credits.</span></label>
+        <div class="actions"><button id="runStressTest" class="btn" type="button">Run language stress test</button><button id="copyBetaReport" class="btn secondary" type="button" disabled>Copy beta report for Cowork</button></div>
+        <p id="stressStatus" class="toast" role="status" aria-live="polite">Runs on built-in fictional scenario text. Audio is generated for listening; learner uploads aren’t part of this test.</p>
+        <div id="stressResult" class="lab-output result" aria-live="polite"></div>
+      </section>
+
+      <section id="messageScan" class="content-card" aria-labelledby="documentHeading">
+        <div class="card-head"><div><p class="section-kicker">Sarvam Vision · Document AI</p><h3 id="documentHeading">Check a suspicious message or notice</h3><p>Extract the text from a screenshot or PDF, then review warning signs with 105B and Prism.</p></div><span class="number-tag">10 MB max</span></div>
+        <label for="documentLanguage">Document language</label>
+        <select id="documentLanguage"><option value="unknown">Auto-detect (23 languages)</option><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="en-IN">English</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select>
+        <label for="messageFile">Message screenshot or PDF</label><input id="messageFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,application/pdf,image/png,image/jpeg,image/tiff">
+        <label class="upload-consent"><input id="documentConsent" type="checkbox">I understand the selected file is sent to Sarvam for text extraction and review. I’ll remove personal or banking details first.</label>
+        <button id="scanMessage" class="btn full" type="button" disabled>Extract and review message</button>
+        <p id="documentStatus" class="toast" role="status" aria-live="polite">Avoid uploading account statements, IDs, passwords, OTPs, or payment details.</p>
+        <div id="documentResult" class="lab-output result" aria-live="polite"></div>
+      </section>
+    </div>
+
     <div class="grid">
       <section id="practice" class="content-card" aria-labelledby="scenarioHeading">
         <div class="card-head">
@@ -532,6 +582,15 @@
           <p id="generationMeta" class="subtle" hidden></p>
         </div>
 
+        <div class="audio-panel" id="contentStudioPanel">
+          <div class="audio-top"><div class="audio-icon" aria-hidden="true">✦</div><div><strong>Localize a fictional clip with Content Studio</strong><p id="dubStatus" class="audio-status">Dub the built-in English practice scenario into another language.</p></div></div>
+          <label for="dubLanguage">Dub into</label>
+          <select id="dubLanguage"><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="mr-IN">Marathi</option><option value="pa-IN">Punjabi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option></select>
+          <label class="check-row"><input id="dubConsent" type="checkbox"><span>I confirm this is a fictional practice scenario and understand Content Studio processes the generated audio. Dubbing may use account credits.</span></label>
+          <button id="dubScenario" class="btn full" type="button" disabled>Create dubbed practice clip</button>
+          <div id="dubOutput" class="lab-output"></div>
+        </div>
+
         <div class="audio-panel" id="liveVoicePanel" aria-labelledby="liveVoiceHeading">
           <div class="audio-top">
             <div class="audio-icon" aria-hidden="true">🎙</div>
@@ -546,6 +605,17 @@
             <button id="stopVoiceAgent" class="btn secondary" type="button" disabled>End session</button>
           </div>
           <div id="voiceTranscript" class="voice-transcript" aria-live="polite" aria-label="Voice practice transcript"></div>
+          <label class="check-row"><input id="coachReviewConsent" type="checkbox"><span>After the call, send the text transcript to Sarvam 105B and Prism for coaching feedback. Leave unchecked to keep the transcript in this page only.</span></label>
+          <div id="coachReview" class="lab-output result" aria-live="polite"></div>
+          <div class="audio-panel" id="dictatePanel">
+            <strong>Dictate a practice reflection</strong>
+            <p class="audio-status">Record up to 30 seconds; Dictate turns your speech into clean text for the answer box.</p>
+            <label for="dictateLanguage">Reflection language</label>
+            <select id="dictateLanguage"><option value="auto">Auto-detect</option><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="en-IN">English</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select>
+            <label class="check-row"><input id="dictateConsent" type="checkbox"><span>I understand this short recording is sent to Sarvam Dictate for transcription.</span></label>
+            <div class="reflection-controls"><button id="startReflection" class="btn secondary" type="button" disabled>Record reflection</button><button id="stopReflection" class="btn secondary" type="button" disabled>Stop and transcribe</button></div>
+            <p id="dictateStatus" class="toast" role="status" aria-live="polite"></p>
+          </div>
           <p class="field-hint">Your browser will ask for microphone access when you start. Use fictional examples only; do not share real passwords, OTPs, or banking details.</p>
         </div>
 
@@ -897,6 +967,249 @@
     }
     document.getElementById("next").addEventListener("click", chooseNextScenario);
     document.getElementById("surprise").addEventListener("click", chooseNextScenario);
+
+    const stressScenario = document.getElementById("stressScenario");
+    for (const [id, item] of Object.entries(scenarios)) {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = item.name;
+      stressScenario.append(option);
+    }
+    const stressStatus = document.getElementById("stressStatus");
+    const stressResult = document.getElementById("stressResult");
+    const stressButton = document.getElementById("runStressTest");
+    const reportButton = document.getElementById("copyBetaReport");
+    let lastBetaReport = "";
+
+    function renderPrism(prism) {
+      if (!prism) return "";
+      return `<div class="metric-grid">${Object.entries(prism).map(([key, answer]) => {
+        const label = key.replaceAll("_", " ");
+        if (answer.choice) {
+          const probabilities = Object.entries(answer.probabilities || {}).map(([choice, probability]) => `${escapeHtml(choice.replaceAll("_", " "))} ${Math.round(Number(probability) * 100)}%`).join(" · ");
+          return `<div class="metric"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(answer.choice.replaceAll("_", " "))}${probabilities ? `<br>${probabilities}` : ""}</span></div>`;
+        }
+        return `<div class="metric"><strong>${escapeHtml(label)}</strong><span>${answer.noul == null ? "No score" : `${Math.round(Number(answer.noul) * 100)}% yes`}</span></div>`;
+      }).join("")}</div>`;
+    }
+
+    stressButton.addEventListener("click", async () => {
+      stressButton.disabled = true;
+      stressButton.textContent = "Running model checks…";
+      stressStatus.textContent = "Mayura is preparing the language version; 105B and Prism will compare the warning signs.";
+      stressResult.classList.remove("show");
+      try {
+        const response = await fetch("/api/stress-test", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scenario: stressScenario.value, language_code: document.getElementById("stressLanguage").value, include_token_factory: document.getElementById("includeTokenFactory").checked }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Stress test failed.");
+        const audio = data.results.map(item => `<article><strong>${escapeHtml(item.language)} · Bulbul v4 Flash → Saaras v4</strong><p><b>Script:</b> ${escapeHtml(item.script)}</p><p><b>Saaras heard:</b> ${escapeHtml(item.transcript || "No transcript returned.")}</p><p><b>Translated back:</b> ${escapeHtml(item.english_transcript || "No translation returned.")}</p><audio controls preload="none" src="${escapeHtml(item.audio_url)}" aria-label="${escapeHtml(item.language)} fictional scenario"></audio></article>`).join("");
+        const comparison = data.benchmark ? `<h4>Token Factory comparison · ${escapeHtml(data.benchmark.model)}</h4><p>${escapeHtml(data.benchmark.review)}</p>` : data.benchmark_error ? `<p class="lab-note">${escapeHtml(data.benchmark_error)}</p>` : "";
+        stressResult.innerHTML = `<div class="result-top"><span class="result-mark">↔</span><div><h3>Language comparison is ready</h3><p>Same fictional scenario · English and ${escapeHtml(data.results.at(-1).language)}</p></div></div><div class="lab-audio">${audio}</div><h4>105B language review</h4><p>${escapeHtml(data.review)}</p><h4>Prism warning-sign scores</h4>${renderPrism(data.prism)}${comparison}<p class="lab-note">Scores describe the fictional script text. They are practice signals, not a verdict about a real call.</p>`;
+        stressResult.classList.add("show");
+        const reportRows = data.results.map(item => `${item.language}\nScript: ${item.script}\nSaaras heard: ${item.transcript}\nTranslated back: ${item.english_transcript}`).join("\n\n");
+        lastBetaReport = `FraudCall Gym beta run\nScenario: ${scenarios[data.scenario].name}\n\nLanguage versions\n${reportRows}\n\nSarvam 105B review\n${data.review}\n\nPrism output\n${JSON.stringify(data.prism, null, 2)}${data.benchmark ? `\n\n${data.benchmark.model} comparison\n${data.benchmark.review}` : ""}`;
+        reportButton.disabled = false;
+        stressStatus.textContent = "Completed. Review the audio and compare model feedback before sharing the report.";
+      } catch (error) {
+        stressStatus.textContent = error instanceof Error ? error.message : "Stress test failed.";
+      } finally {
+        stressButton.disabled = false;
+        stressButton.textContent = "Run language stress test";
+      }
+    });
+
+    reportButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastBetaReport);
+        stressStatus.textContent = "Beta report copied. Paste it into Cowork or your tester notes.";
+      } catch {
+        stressStatus.textContent = "Clipboard access is unavailable. Select the results above and copy them into Cowork.";
+      }
+    });
+
+    const messageFile = document.getElementById("messageFile");
+    const documentConsent = document.getElementById("documentConsent");
+    const scanMessage = document.getElementById("scanMessage");
+    const documentStatus = document.getElementById("documentStatus");
+    const documentResult = document.getElementById("documentResult");
+    function updateDocumentReady() { scanMessage.disabled = !(messageFile.files?.[0] && documentConsent.checked); }
+    messageFile.addEventListener("change", () => {
+      const file = messageFile.files?.[0];
+      documentResult.classList.remove("show");
+      if (!file) { documentStatus.textContent = "Choose a screenshot or PDF to continue."; updateDocumentReady(); return; }
+      if (file.size > 10 * 1024 * 1024) {
+        messageFile.value = "";
+        documentStatus.textContent = "This file is over 10 MB. Choose a smaller screenshot or PDF.";
+      } else documentStatus.textContent = `${file.name} selected. Check the consent box to send it for processing.`;
+      updateDocumentReady();
+    });
+    documentConsent.addEventListener("change", updateDocumentReady);
+    function documentMimeType(file) {
+      if (file.type) return file.type;
+      const extension = file.name.toLowerCase().split(".").pop();
+      return ({ pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", tif: "image/tiff", tiff: "image/tiff" })[extension] || "";
+    }
+    scanMessage.addEventListener("click", async () => {
+      const file = messageFile.files?.[0];
+      if (!file || !documentConsent.checked) return;
+      scanMessage.disabled = true;
+      scanMessage.textContent = "Extracting and reviewing…";
+      documentStatus.textContent = "Sarvam Vision is extracting the document text; 105B and Prism will review it.";
+      documentResult.classList.remove("show");
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("Could not read this file."));
+          reader.readAsDataURL(file);
+        });
+        const response = await fetch("/api/document", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: file.name, mime_type: documentMimeType(file), file_base64: String(dataUrl).split(",")[1], language_code: document.getElementById("documentLanguage").value }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Document review failed.");
+        documentResult.innerHTML = `<div class="result-top"><span class="result-mark">▤</span><div><h3>Text extracted and reviewed</h3><p>Document AI status: ${escapeHtml(data.job_status)}</p></div></div><h4>Extracted text</h4><pre>${escapeHtml(data.text)}</pre><h4>105B review</h4><p>${escapeHtml(data.review)}</p><h4>Prism scores</h4>${renderPrism(data.prism)}<p class="lab-note">This is an assistive review. Verify messages using contact details from an official source.</p>`;
+        documentResult.classList.add("show");
+        documentStatus.textContent = "Review complete. The file was processed by Sarvam and was not saved by this app.";
+      } catch (error) {
+        documentStatus.textContent = error instanceof Error ? error.message : "Document review failed.";
+      } finally {
+        scanMessage.textContent = "Extract and review message";
+        updateDocumentReady();
+      }
+    });
+
+    const dictateConsent = document.getElementById("dictateConsent");
+    const startReflection = document.getElementById("startReflection");
+    const stopReflection = document.getElementById("stopReflection");
+    const dictateStatus = document.getElementById("dictateStatus");
+    let reflectionRecorder = null;
+    let reflectionStream = null;
+    let reflectionParts = [];
+    let reflectionTimeout = null;
+    dictateConsent.addEventListener("change", () => { startReflection.disabled = !dictateConsent.checked || !!reflectionRecorder; });
+    startReflection.addEventListener("click", async () => {
+      if (!dictateConsent.checked) return;
+      try {
+        reflectionStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        reflectionParts = [];
+        reflectionRecorder = new MediaRecorder(reflectionStream);
+        reflectionRecorder.ondataavailable = event => { if (event.data.size) reflectionParts.push(event.data); };
+        reflectionRecorder.onstop = async () => {
+          clearTimeout(reflectionTimeout);
+          reflectionStream?.getTracks().forEach(track => track.stop());
+          reflectionStream = null;
+          const blob = new Blob(reflectionParts, { type: reflectionRecorder?.mimeType || "audio/webm" });
+          reflectionRecorder = null;
+          startReflection.disabled = !dictateConsent.checked;
+          stopReflection.disabled = true;
+          if (!blob.size) { dictateStatus.textContent = "No audio was captured. Try again."; return; }
+          dictateStatus.textContent = "Dictate is turning your reflection into clean text…";
+          try {
+            const dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(new Error("Could not read the recording."));
+              reader.readAsDataURL(blob);
+            });
+            const response = await fetch("/api/dictate", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ audio_base64: String(dataUrl).split(",")[1], language_code: document.getElementById("dictateLanguage").value }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Dictation failed.");
+            answerEl.value = data.text || "";
+            dictateStatus.textContent = data.degraded ? `Dictation returned a raw transcript (${data.degraded}).` : "Reflection added to your answer. You can edit it before checking.";
+            answerEl.focus();
+          } catch (error) {
+            dictateStatus.textContent = error instanceof Error ? error.message : "Dictation failed.";
+          }
+        };
+        reflectionRecorder.start();
+        startReflection.disabled = true;
+        stopReflection.disabled = false;
+        dictateStatus.textContent = "Recording… keep it under 30 seconds and avoid real personal or banking details.";
+        reflectionTimeout = setTimeout(() => reflectionRecorder?.stop(), 30000);
+      } catch (error) {
+        dictateStatus.textContent = error instanceof Error ? error.message : "Microphone access is unavailable.";
+      }
+    });
+    stopReflection.addEventListener("click", () => reflectionRecorder?.stop());
+
+    const dubConsent = document.getElementById("dubConsent");
+    const dubButton = document.getElementById("dubScenario");
+    const dubStatus = document.getElementById("dubStatus");
+    const dubOutput = document.getElementById("dubOutput");
+    let dubJobActive = false;
+    dubConsent.addEventListener("change", () => { dubButton.disabled = !dubConsent.checked || dubJobActive; });
+    dubButton.addEventListener("click", async () => {
+      if (!dubConsent.checked) return;
+      dubButton.disabled = true;
+      dubButton.textContent = "Starting Content Studio…";
+      dubOutput.replaceChildren();
+      try {
+        const response = await fetch("/api/dub", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scenario: scenarioSelect.value, target_language_code: document.getElementById("dubLanguage").value, fictional_confirmation: true }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not start Content Studio dubbing.");
+        dubJobActive = true;
+        dubButton.textContent = "Dubbing in progress…";
+        dubStatus.textContent = `${data.message} Job ${data.job_id}.`;
+        const startedAt = Date.now();
+        const poll = async () => {
+          if (Date.now() - startedAt > 15 * 60 * 1000) throw new Error("Dubbing is still processing. Try again later from the Content Studio job history.");
+          const statusResponse = await fetch(`/api/dub-status?job_id=${encodeURIComponent(data.job_id)}`);
+          const statusData = await statusResponse.json();
+          if (!statusResponse.ok) throw new Error(statusData.error || "Could not read dubbing progress.");
+          dubStatus.textContent = `${statusData.current_step || statusData.status} · ${statusData.progress ?? 0}%`;
+          const audio = statusData.exports.find(item => item.type === "audio" && item.status === "completed" && item.download_url);
+          const subtitles = statusData.exports.find(item => item.type === "srt" && item.status === "completed" && item.download_url);
+          if (audio) {
+            const player = document.createElement("audio");
+            player.controls = true;
+            player.src = audio.download_url;
+            player.setAttribute("aria-label", `Dubbed ${data.target_language} fictional practice audio`);
+            dubOutput.append(player);
+            if (subtitles) {
+              const link = document.createElement("a");
+              link.className = "result-link";
+              link.href = subtitles.download_url;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = `Open ${data.target_language} subtitles`;
+              dubOutput.append(link);
+            }
+            dubStatus.textContent = `Content Studio finished the ${data.target_language} dub.`;
+            dubJobActive = false;
+            dubButton.disabled = !dubConsent.checked;
+            dubButton.textContent = "Create dubbed practice clip";
+            return;
+          }
+          if (["failed", "deleted"].includes(statusData.status)) throw new Error(statusData.error || `Dubbing job ${statusData.status}.`);
+          setTimeout(() => poll().catch(error => {
+            dubJobActive = false;
+            dubButton.disabled = !dubConsent.checked;
+            dubButton.textContent = "Create dubbed practice clip";
+            dubStatus.textContent = error.message || "Dubbing status check failed.";
+          }), 15000);
+        };
+        await poll();
+      } catch (error) {
+        dubJobActive = false;
+        dubStatus.textContent = error instanceof Error ? error.message : "Content Studio dubbing failed.";
+      } finally {
+        if (!dubJobActive) {
+          dubButton.disabled = !dubConsent.checked;
+          dubButton.textContent = "Create dubbed practice clip";
+        }
+      }
+    });
   </script>
 </body>
 </html>\n

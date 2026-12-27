@@ -2,9 +2,9 @@ import os
 from sarvamai import SarvamAI
 from sarvamai.play import save
 
-api_key = os.environ.get("SARVAM_TTS_API_KEY")
+api_key = os.environ.get("SARVAM_API_KEY") or os.environ.get("SARVAM_TTS_API_KEY")
 if not api_key:
-    raise RuntimeError("Set the SARVAM_TTS_API_KEY environment variable first.")
+    raise RuntimeError("Set SARVAM_API_KEY in the server environment first.")
 
 client = SarvamAI(
     api_subscription_key=api_key,
@@ -21,8 +21,8 @@ if len(text) > 500:
 response = client.text_to_speech.convert(
     text=text,
     language_code="en-IN",
-    model="bulbul:v4-pro",
-    speaker="aparna_en_companion",
+    model="bulbul:v4-flash",
+    speaker="shubh_enhi_ads",
 )
 
 warnings = getattr(response, "warnings", None)
