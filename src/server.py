@@ -1,14 +1,21 @@
 import base64
+import hashlib
+import hmac
 import io
 import json
 import mimetypes
 import os
+import re
+import secrets
+import sqlite3
 import time
 import uuid
 import urllib.error
 import urllib.request
 import wave
 import zipfile
+from datetime import datetime, timezone
+from http.cookies import SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -20,6 +27,10 @@ from sarvamai.play import save
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(PROJECT_ROOT / ".env", override=True)
 AUDIO_DIR = PROJECT_ROOT / "audio"
+DATA_DIR = PROJECT_ROOT / "data"
+DATABASE_PATH = DATA_DIR / "fraudcall_gym.sqlite3"
+SESSION_SECONDS = 60 * 60 * 24 * 30
+PASSWORD_ITERATIONS = 600_000
 SCENARIOS = {
     "parcel": "Namaste. Your parcel is being held because a small delivery fee is pending. Pay within ten minutes using the link I am sending, or your package will be returned. Please do not call the courier office; I can resolve this now.",
     "bank": "Your bank profile will be frozen today unless you verify your KYC now. Read me the code that just arrived on your phone. Do not hang up; I will stay and help you finish.",
@@ -57,6 +68,83 @@ SUPPORTED_DOCUMENT_LANGUAGES = {
 
 def _text(value):
     return value.strip() if isinstance(value, str) else ""
+
+
+def _database():
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(DATABASE_PATH, timeout=10)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+    connection.executescript("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY,
+            full_name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            password_salt BLOB NOT NULL,
+            password_hash BLOB NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS sessions (
+            token_hash TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            expires_at REAL NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions(user_id);
+        CREATE TABLE IF NOT EXISTS game_progress (
+            user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            points INTEGER NOT NULL DEFAULT 0,
+            streak INTEGER NOT NULL DEFAULT 0,
+            best_streak INTEGER NOT NULL DEFAULT 0,
+            rounds_completed INTEGER NOT NULL DEFAULT 0,
+            correct_answers INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS daily_awards (
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            activity_key TEXT NOT NULL,
+            day TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY(user_id, activity_key, day)
+        );
+    """)
+    return connection
+
+
+def _utc_now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _progress_payload(row):
+    if not row:
+        return {"points": 0, "streak": 0, "best_streak": 0, "rounds_completed": 0, "correct_answers": 0}
+    return {key: row[key] for key in ("points", "streak", "best_streak", "rounds_completed", "correct_answers")}
+
+
+def _question_answer(question_id):
+    # Keep the correct choice on the server; the browser only sends its selected index.
+    answers = {"pressure": 1, "otp": 0, "prize": 2}
+    return answers.get(question_id)
+
+
+PRACTICE_WARNING_KEYS = {
+    "parcel": (
+        ("payment", "pay", "fee", "money", "transfer", "भुगतान", "पैसे", "शुल्क", "फीस", "रकम"),
+        ("urgency", "urgent", "quickly", "ten minutes", "deadline", "pressure", "immediately", "जल्दी", "दस मिनट", "तुरंत", "समय सीमा", "अभी"),
+        ("link", "don't call", "do not call", "verify", "independent", "courier office", "लिंक", "कॉल न करें", "फोन न करें", "जांच", "सत्यापित"),
+    ),
+    "bank": (
+        ("frozen", "freeze", "account", "threat", "close", "खाता बंद", "खाता फ्रीज", "बंद", "खाता"),
+        ("otp", "code", "password", "pin", "ओटीपी", "कोड", "पासवर्ड", "पिन"),
+        ("do not hang up", "don't hang up", "stay on", "pressure", "urgency", "urgent", "फोन मत काटो", "कॉल पर", "दबाव", "तुरंत", "जल्दी"),
+    ),
+    "prize": (
+        ("won", "prize", "winner", "unexpected", "इनाम", "पुरस्कार", "जीते", "जीता"),
+        ("fee", "pay", "payment", "transfer", "money", "फीस", "शुल्क", "भुगतान", "पैसे", "ट्रांसफर"),
+        ("today", "expires", "soon", "secret", "do not tell", "don't tell", "pressure", "आज", "जल्दी", "समाप्त", "किसी को मत बताना", "गुप्त"),
+    ),
+}
+
+LISTENING_ANSWER = {"parcel": 0, "bank": 1, "prize": 2}
 
 
 def _translate_to_english(client, text, language_code):
@@ -113,14 +201,206 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(PROJECT_ROOT), **kwargs)
 
-    def _send_json(self, status, payload):
+    def _send_json(self, status, payload, headers=None):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for name, value in (headers or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
+
+    def _check_same_origin(self):
+        origin = self.headers.get("Origin")
+        host = self.headers.get("Host")
+        if origin and host and urlparse(origin).netloc.lower() != host.lower():
+            self._send_json(403, {"error": "Cross-site requests are not allowed."})
+            return False
+        return True
+
+    def _session_user(self, connection):
+        cookies = SimpleCookie()
+        try:
+            cookies.load(self.headers.get("Cookie", ""))
+        except Exception:
+            return None
+        morsel = cookies.get("fcg_session")
+        if not morsel:
+            return None
+        token_hash = hashlib.sha256(morsel.value.encode("utf-8")).hexdigest()
+        row = connection.execute(
+            "SELECT users.id, users.full_name, users.email FROM sessions "
+            "JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?",
+            (token_hash, time.time()),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def _create_session(self, connection, user_id):
+        token = secrets.token_urlsafe(32)
+        connection.execute("INSERT INTO sessions(token_hash, user_id, expires_at) VALUES (?, ?, ?)", (
+            hashlib.sha256(token.encode("utf-8")).hexdigest(), user_id, time.time() + SESSION_SECONDS,
+        ))
+        secure = "; Secure" if self.headers.get("X-Forwarded-Proto", "").lower() == "https" else ""
+        return f"fcg_session={token}; HttpOnly; SameSite=Lax; Path=/; Max-Age={SESSION_SECONDS}{secure}"
+
+    def _auth_signup(self, request):
+        name = _text(request.get("name"))
+        email = _text(request.get("email")).lower()
+        password = request.get("password") if isinstance(request.get("password"), str) else ""
+        if not name or len(name) > 80:
+            self._send_json(400, {"error": "Enter your name (up to 80 characters)."})
+            return
+        if len(email) > 254 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+            self._send_json(400, {"error": "Enter a valid email address."})
+            return
+        if len(password) < 8 or len(password) > 128:
+            self._send_json(400, {"error": "Use a password between 8 and 128 characters."})
+            return
+        salt = secrets.token_bytes(16)
+        password_hash = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PASSWORD_ITERATIONS)
+        guest = request.get("guest_progress") if isinstance(request.get("guest_progress"), dict) else {}
+        def bounded_guest_value(key, maximum=100_000):
+            value = guest.get(key, 0)
+            return min(maximum, max(0, value)) if isinstance(value, int) and not isinstance(value, bool) else 0
+        guest_points = bounded_guest_value("points")
+        guest_streak = bounded_guest_value("streak", 10_000)
+        guest_best = max(guest_streak, bounded_guest_value("best_streak", 10_000))
+        guest_rounds = bounded_guest_value("rounds_completed")
+        guest_correct = bounded_guest_value("correct_answers")
+        try:
+            with _database() as connection:
+                cursor = connection.execute(
+                    "INSERT INTO users(full_name, email, password_salt, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+                    (name, email, salt, password_hash, _utc_now()),
+                )
+                user_id = cursor.lastrowid
+                connection.execute(
+                    "INSERT INTO game_progress(user_id, points, streak, best_streak, rounds_completed, correct_answers, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (user_id, guest_points, guest_streak, guest_best, guest_rounds, guest_correct, _utc_now()),
+                )
+                cookie = self._create_session(connection, user_id)
+                progress = _progress_payload(connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user_id,)).fetchone())
+        except sqlite3.IntegrityError:
+            self._send_json(409, {"error": "An account with this email already exists. Sign in instead."})
+            return
+        self._send_json(201, {"user": {"name": name, "email": email}, "progress": progress}, {"Set-Cookie": cookie})
+
+    def _auth_login(self, request):
+        email = _text(request.get("email")).lower()
+        password = request.get("password") if isinstance(request.get("password"), str) else ""
+        with _database() as connection:
+            row = connection.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+            if not row:
+                self._send_json(401, {"error": "Email or password didn’t match."})
+                return
+            candidate = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), row["password_salt"], PASSWORD_ITERATIONS)
+            if not hmac.compare_digest(candidate, row["password_hash"]):
+                self._send_json(401, {"error": "Email or password didn’t match."})
+                return
+            cookie = self._create_session(connection, row["id"])
+            progress = _progress_payload(connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (row["id"],)).fetchone())
+        self._send_json(200, {"user": {"name": row["full_name"], "email": row["email"]}, "progress": progress}, {"Set-Cookie": cookie})
+
+    def _auth_logout(self):
+        with _database() as connection:
+            user = self._session_user(connection)
+            if user:
+                cookies = SimpleCookie()
+                cookies.load(self.headers.get("Cookie", ""))
+                token = cookies.get("fcg_session").value
+                connection.execute("DELETE FROM sessions WHERE token_hash = ?", (hashlib.sha256(token.encode("utf-8")).hexdigest(),))
+        self._send_json(200, {"ok": True}, {"Set-Cookie": "fcg_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0"})
+
+    def _get_progress(self):
+        with _database() as connection:
+            user = self._session_user(connection)
+            if not user:
+                self._send_json(401, {"error": "Sign in to load saved progress."})
+                return
+            row = connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user["id"],)).fetchone()
+        self._send_json(200, {"user": {"name": user["full_name"], "email": user["email"]}, "progress": _progress_payload(row)})
+
+    def _auth_me(self):
+        with _database() as connection:
+            user = self._session_user(connection)
+            if not user:
+                self._send_json(200, {"user": None})
+                return
+            row = connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user["id"],)).fetchone()
+        self._send_json(200, {"user": {"name": user["full_name"], "email": user["email"]}, "progress": _progress_payload(row)})
+
+    def _award_game(self, request):
+        with _database() as connection:
+            user = self._session_user(connection)
+            if not user:
+                self._send_json(401, {"error": "Sign in to save points and streaks."})
+                return
+            kind = request.get("kind")
+            correct = False
+            base_points = 0
+            activity_key = ""
+            if kind == "quiz":
+                question_id = _text(request.get("question_id"))
+                selected = request.get("selected")
+                answer = _question_answer(question_id)
+                if answer is None or not isinstance(selected, int) or isinstance(selected, bool) or selected not in range(3):
+                    self._send_json(400, {"error": "That quiz answer is not valid."})
+                    return
+                correct = selected == answer
+                base_points = 20 if correct else 0
+                activity_key = f"quiz:{question_id}"
+            elif kind == "listening":
+                scenario_id = _text(request.get("scenario"))
+                selected = request.get("selected")
+                if scenario_id not in SCENARIOS or not isinstance(selected, int) or isinstance(selected, bool) or selected not in range(3):
+                    self._send_json(400, {"error": "That listening answer is not valid."})
+                    return
+                correct = selected == LISTENING_ANSWER[scenario_id]
+                base_points = 15 if correct else 0
+                activity_key = f"listening:{scenario_id}"
+            elif kind == "practice":
+                scenario_id = _text(request.get("scenario"))
+                answer = _text(request.get("answer"))
+                if scenario_id not in SCENARIOS or len(answer) > 3000:
+                    self._send_json(400, {"error": "That practice answer is not valid."})
+                    return
+                normalized = answer.casefold()
+                correct_count = sum(any(key in normalized for key in keys) for keys in PRACTICE_WARNING_KEYS[scenario_id])
+                correct = correct_count == 3
+                base_points = 50 if correct else 0
+                activity_key = f"practice:{scenario_id}"
+            else:
+                self._send_json(400, {"error": "Unknown game activity."})
+                return
+
+            day = datetime.now(timezone.utc).date().isoformat()
+            if correct:
+                inserted = connection.execute(
+                    "INSERT OR IGNORE INTO daily_awards(user_id, activity_key, day, created_at) VALUES (?, ?, ?, ?)",
+                    (user["id"], activity_key, day, _utc_now()),
+                ).rowcount
+                row = connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user["id"],)).fetchone()
+                if not inserted:
+                    self._send_json(200, {"already_awarded": True, "correct": True, "awarded": 0, "progress": _progress_payload(row)})
+                    return
+            else:
+                connection.execute("UPDATE game_progress SET streak = 0, updated_at = ? WHERE user_id = ?", (_utc_now(), user["id"]))
+            row = connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user["id"],)).fetchone()
+
+            streak = row["streak"] + 1 if correct else 0
+            streak_bonus = min(streak, 5) * 5 if correct else 0
+            points = base_points + streak_bonus
+            rounds = 1 if kind in ("practice", "listening") else 0
+            correct_answers = 1 if correct and kind in ("quiz", "listening") else 0
+            connection.execute(
+                "UPDATE game_progress SET points = points + ?, streak = ?, best_streak = MAX(best_streak, ?), "
+                "rounds_completed = rounds_completed + ?, correct_answers = correct_answers + ?, updated_at = ? WHERE user_id = ?",
+                (points, streak, streak, rounds, correct_answers, _utc_now(), user["id"]),
+            )
+            updated = connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user["id"],)).fetchone()
+        self._send_json(200, {"already_awarded": False, "correct": correct, "awarded": points, "streak_bonus": streak_bonus, "progress": _progress_payload(updated)})
 
     def _client(self):
         key = os.environ.get("SARVAM_API_KEY") or os.environ.get("SARVAM_TTS_API_KEY")
@@ -186,6 +466,18 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         route = urlparse(self.path).path
+        if route == "/api/auth/me":
+            try:
+                self._auth_me()
+            except Exception as error:
+                self._send_json(500, {"error": "Could not load the account."})
+            return
+        if route == "/api/progress":
+            try:
+                self._get_progress()
+            except Exception:
+                self._send_json(500, {"error": "Could not load saved progress."})
+            return
         if route == "/api/dub-status":
             query = parse_qs(urlparse(self.path).query)
             try:
@@ -203,13 +495,23 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         if route.startswith("/api/sarvam/"):
             self._proxy_voice_agent("POST")
             return
+        if route in ("/api/auth/signup", "/api/auth/login", "/api/auth/logout", "/api/game/award") and not self._check_same_origin():
+            return
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if length < 1 or length > 14 * 1024 * 1024:
                 self._send_json(413, {"error": "Request is empty or larger than 14 MB."})
                 return
             request = json.loads(self.rfile.read(length).decode("utf-8"))
-            if route == "/api/generate":
+            if route == "/api/auth/signup":
+                self._auth_signup(request)
+            elif route == "/api/auth/login":
+                self._auth_login(request)
+            elif route == "/api/auth/logout":
+                self._auth_logout()
+            elif route == "/api/game/award":
+                self._award_game(request)
+            elif route == "/api/generate":
                 self._generate(request)
             elif route == "/api/analyze":
                 self._analyze(request)
