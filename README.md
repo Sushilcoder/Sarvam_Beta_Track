@@ -11,7 +11,7 @@ The browser can generate scenario clips through a local Python server:
 - **English:** Bulbul v4 Pro speaks the selected fictional script.
 - **Hindi:** Mayura (`mayura:v1`) translates the English script to Hindi, then Bulbul v4 Pro speaks the translated text.
 
-Generation runs only after the user selects **Generate clip with Sarvam**. The server reads `SARVAM_API_KEY` from its environment and binds to `127.0.0.1`; the browser never receives the key. Each generation makes one Bulbul request, and Hindi also makes one Mayura request. API use may consume Sarvam account credits.
+Generation runs only after the user selects **Generate clip with Sarvam**. The server reads `SARVAM_TTS_API_KEY` from `.env` and binds to `127.0.0.1`; the browser never receives the key. Each generation makes one Bulbul request, and Hindi also makes one Mayura request. API use may consume Sarvam account credits.
 
 ## Audio fraud analysis
 
@@ -21,7 +21,7 @@ Audio analysis uses the Saaras REST endpoint, so clips over 30 seconds are rejec
 
 ## Sarvam Voice Agents browser practice
 
-The practice page includes a live voice-coach panel powered by the Sarvam Voice Agents Web SDK. It uses the committed agent `Conversatio-261c30ca-987c`, starts from a learner's button click, and supports microphone mute/end controls plus a live transcript. The browser SDK requests a short-lived signed WebSocket URL through the local Python server; the Python server adds `X-API-Key` from `SARVAM_API_KEY`, so the key is not included in browser files.
+The practice page includes a live voice-coach panel powered by the Sarvam Voice Agents Web SDK. It uses the committed agent `Conversatio-261c30ca-987c`, starts from a learner's button click, and supports microphone mute/end controls plus a live transcript. The browser SDK requests a short-lived signed WebSocket URL through the local Python server; the Python server adds `X-API-Key` from `SARVAM_VOICE_AGENT_API_KEY`, so the key is not included in browser files.
 
 Build the browser bundle after installing Python requirements:
 
@@ -60,7 +60,8 @@ Sarvam_beta/
 ## Requirements
 
 - Python 3.9 or later
-- A Sarvam API key
+- A Sarvam TTS API key for Bulbul and Mayura
+- A Sarvam Voice Agents API key for live browser practice
 - Bulbul v4 Pro enabled for your Sarvam account
 
 The project uses `sarvamai==0.1.54a1`, the SDK version specified by the Bulbul v4 Pro guide.
@@ -80,7 +81,7 @@ Copy-Item .\.env.example .\.env
 notepad .\.env
 ```
 
-Replace `your_sarvam_api_key_here` with the key from Sarvam Voice Agents API keys. The server loads `.env` at startup. `.env` is ignored by Git; never commit it or paste the key into chat.
+Put the Bulbul/Mayura key in `SARVAM_TTS_API_KEY` and the Voice Agents key in `SARVAM_VOICE_AGENT_API_KEY`. The server loads `.env` at startup. `.env` is ignored by Git; never commit it or paste either key into chat.
 
 ## Run the app
 

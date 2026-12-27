@@ -42,9 +42,9 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def _client(self):
-        key = os.environ.get("SARVAM_API_KEY")
+        key = os.environ.get("SARVAM_TTS_API_KEY")
         if not key:
-            raise RuntimeError("SARVAM_API_KEY is not set in the server terminal.")
+            raise RuntimeError("SARVAM_TTS_API_KEY is not set in the server environment.")
         return SarvamAI(api_subscription_key=key, timeout=90)
 
     def _proxy_voice_agent(self, method):
@@ -53,9 +53,9 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         The upstream host is fixed, and the Sarvam key is added here rather
         than exposed in browser code. This development server binds to localhost.
         """
-        key = os.environ.get("SARVAM_API_KEY")
+        key = os.environ.get("SARVAM_VOICE_AGENT_API_KEY")
         if not key:
-            self._send_json(503, {"error": "SARVAM_API_KEY is not set in the server terminal."})
+            self._send_json(503, {"error": "SARVAM_VOICE_AGENT_API_KEY is not set in the server environment."})
             return
         parsed = urlparse(self.path)
         prefix = "/api/sarvam"

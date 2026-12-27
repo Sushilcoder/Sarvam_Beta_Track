@@ -2,9 +2,9 @@ import os
 from sarvamai import SarvamAI
 from sarvamai.play import save
 
-api_key = os.environ.get("SARVAM_API_KEY")
+api_key = os.environ.get("SARVAM_TTS_API_KEY")
 if not api_key:
-    raise RuntimeError("Set the SARVAM_API_KEY environment variable first.")
+    raise RuntimeError("Set the SARVAM_TTS_API_KEY environment variable first.")
 
 client = SarvamAI(
     api_subscription_key=api_key,
