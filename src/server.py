@@ -7,9 +7,8 @@ import mimetypes
 import os
 import re
 import secrets
-import sqlite3
+import tempfile
 import time
-import uuid
 import urllib.error
 import urllib.request
 import wave
@@ -20,16 +19,43 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import psycopg
 from dotenv import load_dotenv
+from psycopg.rows import dict_row
 from sarvamai import SarvamAI
 from sarvamai.play import save
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(PROJECT_ROOT / ".env", override=True)
+load_dotenv(PROJECT_ROOT / ".env.development.local", override=False)
 AUDIO_DIR = PROJECT_ROOT / "audio"
-DATA_DIR = PROJECT_ROOT / "data"
-DATABASE_PATH = DATA_DIR / "fraudcall_gym.sqlite3"
+STATIC_ROUTE_PREFIXES = ("/web/dist/",)
 SESSION_SECONDS = 60 * 60 * 24 * 30
+# Vercel Functions reject request bodies over 4.5 MB; base64 adds about a third.
+MAX_UPLOAD_BYTES = 3 * 1024 * 1024
+MAX_REQUEST_BYTES = 4_400_000
+SIGN_IN_REQUIRED_MESSAGE = "Create a free account or log in to use Sarvam-powered features."
+SARVAM_ROUTE_FEATURES = {
+    "/api/generate": "generate",
+    "/api/analyze": "analyze",
+    "/api/stress-test": "stress_test",
+    "/api/coach": "coach",
+    "/api/dictate": "dictate",
+    "/api/translate-ui": "translate_ui",
+    "/api/document": "document",
+    "/api/dub": "dub",
+}
+SARVAM_DAILY_LIMITS = {
+    "generate": 30,
+    "analyze": 15,
+    "stress_test": 5,
+    "coach": 20,
+    "dictate": 20,
+    "translate_ui": 400,
+    "document": 10,
+    "dub": 3,
+    "voice_session": 10,
+}
 PASSWORD_ITERATIONS = 600_000
 SCENARIOS = {
     "parcel": "Namaste. Your parcel is being held because a small delivery fee is pending. Pay within ten minutes using the link I am sending, or your package will be returned. Please do not call the courier office; I can resolve this now.",
@@ -71,47 +97,26 @@ def _text(value):
 
 
 def _database():
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(DATABASE_PATH, timeout=10)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
-    connection.executescript("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY,
-            full_name TEXT NOT NULL,
-            email TEXT NOT NULL UNIQUE COLLATE NOCASE,
-            password_salt BLOB NOT NULL,
-            password_hash BLOB NOT NULL,
-            created_at TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS sessions (
-            token_hash TEXT PRIMARY KEY,
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            expires_at REAL NOT NULL
-        );
-        CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions(user_id);
-        CREATE TABLE IF NOT EXISTS game_progress (
-            user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-            points INTEGER NOT NULL DEFAULT 0,
-            streak INTEGER NOT NULL DEFAULT 0,
-            best_streak INTEGER NOT NULL DEFAULT 0,
-            rounds_completed INTEGER NOT NULL DEFAULT 0,
-            correct_answers INTEGER NOT NULL DEFAULT 0,
-            updated_at TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS daily_awards (
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            activity_key TEXT NOT NULL,
-            day TEXT NOT NULL,
-            created_at TEXT NOT NULL,
-            PRIMARY KEY(user_id, activity_key, day)
-        );
-    """)
-    return connection
+    database_url = os.environ.get("DATABASE_URL")
+    if not database_url:
+        raise RuntimeError("DATABASE_URL is not set in the server environment.")
+    # Neon's pooled endpoint runs PgBouncer in transaction mode, which cannot reuse server-side prepared statements.
+    return psycopg.connect(database_url, row_factory=dict_row, prepare_threshold=None, connect_timeout=10)
 
 
-def _utc_now():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+def _utc_today():
+    return datetime.now(timezone.utc).date()
+
+
+def _wav_bytes(tts_response):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "clip.wav"
+        save(tts_response, str(path))
+        return path.read_bytes()
+
+
+def _wav_data_url(wav_bytes):
+    return "data:audio/wav;base64," + base64.b64encode(wav_bytes).decode("ascii")
 
 
 def _progress_payload(row):
@@ -215,8 +220,8 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
 
     def _check_same_origin(self):
         origin = self.headers.get("Origin")
-        host = self.headers.get("Host")
-        if origin and host and urlparse(origin).netloc.lower() != host.lower():
+        host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host")
+        if origin and (not host or urlparse(origin).netloc.lower() != host.lower()):
             self._send_json(403, {"error": "Cross-site requests are not allowed."})
             return False
         return True
@@ -233,16 +238,17 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         token_hash = hashlib.sha256(morsel.value.encode("utf-8")).hexdigest()
         row = connection.execute(
             "SELECT users.id, users.full_name, users.email FROM sessions "
-            "JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?",
-            (token_hash, time.time()),
+            "JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = %s AND sessions.expires_at > now()",
+            (token_hash,),
         ).fetchone()
         return dict(row) if row else None
 
     def _create_session(self, connection, user_id):
         token = secrets.token_urlsafe(32)
-        connection.execute("INSERT INTO sessions(token_hash, user_id, expires_at) VALUES (?, ?, ?)", (
-            hashlib.sha256(token.encode("utf-8")).hexdigest(), user_id, time.time() + SESSION_SECONDS,
-        ))
+        connection.execute(
+            "INSERT INTO sessions(token_hash, user_id, expires_at) VALUES (%s, %s, now() + make_interval(secs => %s))",
+            (hashlib.sha256(token.encode("utf-8")).hexdigest(), user_id, SESSION_SECONDS),
+        )
         secure = "; Secure" if self.headers.get("X-Forwarded-Proto", "").lower() == "https" else ""
         return f"fcg_session={token}; HttpOnly; SameSite=Lax; Path=/; Max-Age={SESSION_SECONDS}{secure}"
 
@@ -272,18 +278,17 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         guest_correct = bounded_guest_value("correct_answers")
         try:
             with _database() as connection:
-                cursor = connection.execute(
-                    "INSERT INTO users(full_name, email, password_salt, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-                    (name, email, salt, password_hash, _utc_now()),
-                )
-                user_id = cursor.lastrowid
+                user_id = connection.execute(
+                    "INSERT INTO users(full_name, email, password_salt, password_hash) VALUES (%s, %s, %s, %s) RETURNING id",
+                    (name, email, salt, password_hash),
+                ).fetchone()["id"]
                 connection.execute(
-                    "INSERT INTO game_progress(user_id, points, streak, best_streak, rounds_completed, correct_answers, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    (user_id, guest_points, guest_streak, guest_best, guest_rounds, guest_correct, _utc_now()),
+                    "INSERT INTO game_progress(user_id, points, streak, best_streak, rounds_completed, correct_answers) VALUES (%s, %s, %s, %s, %s, %s)",
+                    (user_id, guest_points, guest_streak, guest_best, guest_rounds, guest_correct),
                 )
                 cookie = self._create_session(connection, user_id)
-                progress = _progress_payload(connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user_id,)).fetchone())
-        except sqlite3.IntegrityError:
+                progress = _progress_payload(connection.execute("SELECT * FROM game_progress WHERE user_id = %s", (user_id,)).fetchone())
+        except psycopg.errors.UniqueViolation:
             self._send_json(409, {"error": "An account with this email already exists. Sign in instead."})
             return
         self._send_json(201, {"user": {"name": name, "email": email}, "progress": progress}, {"Set-Cookie": cookie})
@@ -292,16 +297,16 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         email = _text(request.get("email")).lower()
         password = request.get("password") if isinstance(request.get("password"), str) else ""
         with _database() as connection:
-            row = connection.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+            row = connection.execute("SELECT * FROM users WHERE email = %s", (email,)).fetchone()
             if not row:
                 self._send_json(401, {"error": "Email or password didn’t match."})
                 return
-            candidate = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), row["password_salt"], PASSWORD_ITERATIONS)
-            if not hmac.compare_digest(candidate, row["password_hash"]):
+            candidate = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes(row["password_salt"]), PASSWORD_ITERATIONS)
+            if not hmac.compare_digest(candidate, bytes(row["password_hash"])):
                 self._send_json(401, {"error": "Email or password didn’t match."})
                 return
             cookie = self._create_session(connection, row["id"])
-            progress = _progress_payload(connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (row["id"],)).fetchone())
+            progress = _progress_payload(connection.execute("SELECT * FROM game_progress WHERE user_id = %s", (row["id"],)).fetchone())
         self._send_json(200, {"user": {"name": row["full_name"], "email": row["email"]}, "progress": progress}, {"Set-Cookie": cookie})
 
     def _auth_logout(self):
@@ -311,7 +316,7 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
                 cookies = SimpleCookie()
                 cookies.load(self.headers.get("Cookie", ""))
                 token = cookies.get("fcg_session").value
-                connection.execute("DELETE FROM sessions WHERE token_hash = ?", (hashlib.sha256(token.encode("utf-8")).hexdigest(),))
+                connection.execute("DELETE FROM sessions WHERE token_hash = %s", (hashlib.sha256(token.encode("utf-8")).hexdigest(),))
         self._send_json(200, {"ok": True}, {"Set-Cookie": "fcg_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0"})
 
     def _get_progress(self):
@@ -320,7 +325,7 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
             if not user:
                 self._send_json(401, {"error": "Sign in to load saved progress."})
                 return
-            row = connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user["id"],)).fetchone()
+            row = connection.execute("SELECT * FROM game_progress WHERE user_id = %s", (user["id"],)).fetchone()
         self._send_json(200, {"user": {"name": user["full_name"], "email": user["email"]}, "progress": _progress_payload(row)})
 
     def _auth_me(self):
@@ -329,7 +334,7 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
             if not user:
                 self._send_json(200, {"user": None})
                 return
-            row = connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user["id"],)).fetchone()
+            row = connection.execute("SELECT * FROM game_progress WHERE user_id = %s", (user["id"],)).fetchone()
         self._send_json(200, {"user": {"name": user["full_name"], "email": user["email"]}, "progress": _progress_payload(row)})
 
     def _award_game(self, request):
@@ -385,32 +390,57 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
                 self._send_json(400, {"error": "Unknown game activity."})
                 return
 
-            day = datetime.now(timezone.utc).date().isoformat()
             if correct:
                 inserted = connection.execute(
-                    "INSERT OR IGNORE INTO daily_awards(user_id, activity_key, day, created_at) VALUES (?, ?, ?, ?)",
-                    (user["id"], activity_key, day, _utc_now()),
+                    "INSERT INTO daily_awards(user_id, activity_key, day) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
+                    (user["id"], activity_key, _utc_today()),
                 ).rowcount
-                row = connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user["id"],)).fetchone()
+                row = connection.execute("SELECT * FROM game_progress WHERE user_id = %s", (user["id"],)).fetchone()
                 if not inserted:
                     self._send_json(200, {"already_awarded": True, "correct": True, "awarded": 0, "progress": _progress_payload(row)})
                     return
             else:
-                connection.execute("UPDATE game_progress SET streak = 0, updated_at = ? WHERE user_id = ?", (_utc_now(), user["id"]))
-            row = connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user["id"],)).fetchone()
+                connection.execute("UPDATE game_progress SET streak = 0, updated_at = now() WHERE user_id = %s", (user["id"],))
+            # Lock the progress row so concurrent awards compute the streak from the same committed value.
+            row = connection.execute("SELECT * FROM game_progress WHERE user_id = %s FOR UPDATE", (user["id"],)).fetchone()
 
             streak = row["streak"] + 1 if correct else 0
-            streak_bonus = min(streak, 5) * 5 if correct else 0
+            streak_bonus = min(streak - 1, 5) * 5 if correct else 0
             points = base_points + streak_bonus
             rounds = 1 if kind in ("practice", "listening", "escape_room") and correct else 0
             correct_answers = 1 if correct and kind in ("quiz", "listening", "escape_room") else 0
             connection.execute(
-                "UPDATE game_progress SET points = points + ?, streak = ?, best_streak = MAX(best_streak, ?), "
-                "rounds_completed = rounds_completed + ?, correct_answers = correct_answers + ?, updated_at = ? WHERE user_id = ?",
-                (points, streak, streak, rounds, correct_answers, _utc_now(), user["id"]),
+                "UPDATE game_progress SET points = points + %s, streak = %s, best_streak = GREATEST(best_streak, %s), "
+                "rounds_completed = rounds_completed + %s, correct_answers = correct_answers + %s, updated_at = now() WHERE user_id = %s",
+                (points, streak, streak, rounds, correct_answers, user["id"]),
             )
-            updated = connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user["id"],)).fetchone()
+            updated = connection.execute("SELECT * FROM game_progress WHERE user_id = %s", (user["id"],)).fetchone()
         self._send_json(200, {"already_awarded": False, "correct": correct, "awarded": points, "streak_bonus": streak_bonus, "progress": _progress_payload(updated)})
+
+    def _authorize_sarvam(self, feature=None):
+        """Allow a Sarvam-backed request only for a signed-in user under today's limit for that feature.
+
+        Counting happens before the upstream call so concurrent requests cannot exceed the limit.
+        Pass feature=None for cheap follow-up calls that need a session but no quota.
+        """
+        with _database() as connection:
+            user = self._session_user(connection)
+            if not user:
+                self._send_json(401, {"error": SIGN_IN_REQUIRED_MESSAGE})
+                return False
+            if feature is None:
+                return True
+            limit = SARVAM_DAILY_LIMITS[feature]
+            counted = connection.execute(
+                "INSERT INTO sarvam_usage(user_id, feature, day, request_count) VALUES (%s, %s, %s, 1) "
+                "ON CONFLICT (user_id, feature, day) DO UPDATE SET request_count = sarvam_usage.request_count + 1 "
+                "WHERE sarvam_usage.request_count < %s RETURNING request_count",
+                (user["id"], feature, _utc_today(), limit),
+            ).fetchone()
+        if not counted:
+            self._send_json(429, {"error": f"You’ve reached today’s limit of {limit} for this feature. It resets at midnight UTC."})
+            return False
+        return True
 
     def _client(self):
         key = os.environ.get("SARVAM_API_KEY") or os.environ.get("SARVAM_TTS_API_KEY")
@@ -422,7 +452,7 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         """Forward only the SDK's same-origin requests to Sarvam Voice Agents.
 
         The upstream host is fixed, and the Sarvam key is added here rather
-        than exposed in browser code. This development server binds to localhost.
+        than exposed in browser code. Callers must be signed in (see _authorize_sarvam).
         """
         key = os.environ.get("SARVAM_VOICE_AGENT_API_KEY")
         if not key:
@@ -491,28 +521,58 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         if route == "/api/dub-status":
             query = parse_qs(urlparse(self.path).query)
             try:
-                self._dub_status((query.get("job_id") or [""])[0])
+                if self._authorize_sarvam():
+                    self._dub_status((query.get("job_id") or [""])[0])
             except Exception as error:
                 self._send_json(502, {"error": str(error) or "Could not read dubbing status."})
             return
         if route.startswith("/api/sarvam/"):
-            self._proxy_voice_agent("GET")
+            try:
+                if self._authorize_sarvam():
+                    self._proxy_voice_agent("GET")
+            except Exception:
+                self._send_json(500, {"error": "Could not start the voice session."})
+            return
+        if route.startswith("/api/"):
+            self._send_json(404, {"error": "Endpoint not found."})
             return
         super().do_GET()
 
+    def send_head(self):
+        route = urlparse(self.path).path
+        if route in ("/", "/web", "/web/", "/web/dist"):
+            self.send_response(302)
+            self.send_header("Location", "/web/dist/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
+        # Only the built app and generated clips are public; .env, data/, and src/ must never be served.
+        if not route.startswith(STATIC_ROUTE_PREFIXES) or ".." in route:
+            self.send_error(404, "Not found")
+            return None
+        return super().send_head()
+
     def do_POST(self):
         route = urlparse(self.path).path
-        if route.startswith("/api/sarvam/"):
-            self._proxy_voice_agent("POST")
+        # Every POST can change account state or spend Sarvam credits, so all of them must come from this site.
+        if not self._check_same_origin():
             return
-        if route in ("/api/auth/signup", "/api/auth/login", "/api/auth/logout", "/api/game/award") and not self._check_same_origin():
+        if route.startswith("/api/sarvam/"):
+            try:
+                if self._authorize_sarvam("voice_session"):
+                    self._proxy_voice_agent("POST")
+            except Exception:
+                self._send_json(500, {"error": "Could not start the voice session."})
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if length < 1 or length > 14 * 1024 * 1024:
-                self._send_json(413, {"error": "Request is empty or larger than 14 MB."})
+            if length < 1 or length > MAX_REQUEST_BYTES:
+                self._send_json(413, {"error": "Request is empty or larger than 4 MB."})
                 return
             request = json.loads(self.rfile.read(length).decode("utf-8"))
+            feature = SARVAM_ROUTE_FEATURES.get(route)
+            if feature and not self._authorize_sarvam(feature):
+                return
             if route == "/api/auth/signup":
                 self._auth_signup(request)
             elif route == "/api/auth/login":
@@ -568,11 +628,8 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
             model="bulbul:v4-flash",
             speaker=TTS_LANGUAGES[language["code"]]["speaker"],
         )
-        AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-        filename = f"{scenario_id}_{language_id}.wav"
-        save(response, str(AUDIO_DIR / filename))
         self._send_json(200, {
-            "audio_url": f"/audio/{filename}?v={time.time_ns()}",
+            "audio_url": _wav_data_url(_wav_bytes(response)),
             "spoken_text": spoken_text,
             "warnings": getattr(response, "warnings", None) or [],
         })
@@ -592,30 +649,25 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
             ).translated_text
             variants.append({"code": language_code, "label": TTS_LANGUAGES[language_code]["label"], "script": translated})
 
-        AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-        run_id = uuid.uuid4().hex[:12]
         results = []
         for variant in variants:
             speech = client.text_to_speech.convert(
                 text=variant["script"], language_code=variant["code"],
                 model="bulbul:v4-flash", speaker=TTS_LANGUAGES[variant["code"]]["speaker"],
             )
-            filename = f"stress_{run_id}_{variant['code']}.wav"
-            audio_path = AUDIO_DIR / filename
-            save(speech, str(audio_path))
-            with audio_path.open("rb") as audio_file:
-                transcribed = client.speech_to_text.transcribe(
-                    file=io.BytesIO(audio_file.read()),
-                    model="saaras:v4",
-                    mode="transcribe",
-                    language_code=variant["code"],
-                )
+            wav_bytes = _wav_bytes(speech)
+            transcribed = client.speech_to_text.transcribe(
+                file=io.BytesIO(wav_bytes),
+                model="saaras:v4",
+                mode="transcribe",
+                language_code=variant["code"],
+            )
             recognized = transcribed.transcript
             round_trip = _translate_to_english(client, recognized, variant["code"])
             results.append({
                 "language": variant["label"], "language_code": variant["code"],
                 "script": variant["script"], "transcript": recognized,
-                "english_transcript": round_trip, "audio_url": f"/audio/{filename}",
+                "english_transcript": round_trip, "audio_url": _wav_data_url(wav_bytes),
             })
 
         state = {
@@ -711,8 +763,8 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         except Exception:
             self._send_json(400, {"error": "Reflection audio could not be decoded."})
             return
-        if not raw or len(raw) > 10_000_000:
-            self._send_json(400, {"error": "Record a non-empty reflection under 30 seconds and 10 MB."})
+        if not raw or len(raw) > MAX_UPLOAD_BYTES:
+            self._send_json(400, {"error": "Record a non-empty reflection under 30 seconds and 3 MB."})
             return
         language = request.get("language_code", "auto")
         if language != "auto" and language not in SUPPORTED_DOCUMENT_LANGUAGES:
@@ -757,8 +809,8 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         except Exception:
             self._send_json(400, {"error": "The document could not be decoded."})
             return
-        if not raw or len(raw) > 10_000_000:
-            self._send_json(400, {"error": "Choose a non-empty PDF or image under 10 MB."})
+        if not raw or len(raw) > MAX_UPLOAD_BYTES:
+            self._send_json(400, {"error": "Choose a non-empty PDF or image under 3 MB."})
             return
         filename = Path(_text(request.get("filename")) or "message.pdf").name
         mime_type = _text(request.get("mime_type")) or mimetypes.guess_type(filename)[0] or ""
@@ -825,14 +877,19 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
             self._send_json(400, {"error": "Confirm that this is a fictional scenario generated for FraudCall Gym."})
             return
         client = self._client()
-        AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-        source_path = AUDIO_DIR / f"{scenario_id}_en.wav"
-        if not source_path.exists():
-            speech = client.text_to_speech.convert(
-                text=SCENARIOS[scenario_id], language_code="en-IN",
-                model="bulbul:v4-flash", speaker="shubh_enhi_ads",
-            )
-            save(speech, str(source_path))
+        with tempfile.TemporaryDirectory() as scratch:
+            source_path = AUDIO_DIR / f"{scenario_id}_en.wav"
+            if not source_path.exists():
+                # The deployed project directory is read-only; only the temp directory is writable.
+                source_path = Path(scratch) / f"{scenario_id}_en.wav"
+                speech = client.text_to_speech.convert(
+                    text=SCENARIOS[scenario_id], language_code="en-IN",
+                    model="bulbul:v4-flash", speaker="shubh_enhi_ads",
+                )
+                save(speech, str(source_path))
+            self._start_dub(client, scenario_id, target_code, source_path)
+
+    def _start_dub(self, client, scenario_id, target_code, source_path):
         created = client.dubbing.create(
             source_language_code="en-IN",
             target_language_codes=[target_code],
@@ -891,8 +948,8 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         except Exception:
             self._send_json(400, {"error": "Audio upload could not be decoded."})
             return
-        if not audio_bytes or len(audio_bytes) > 10 * 1024 * 1024:
-            self._send_json(400, {"error": "Choose a non-empty WAV file under 10 MB."})
+        if not audio_bytes or len(audio_bytes) > MAX_UPLOAD_BYTES:
+            self._send_json(400, {"error": "Choose a non-empty WAV file under 3 MB."})
             return
         try:
             with wave.open(io.BytesIO(audio_bytes), "rb") as wav:
@@ -989,10 +1046,7 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
                 model="bulbul:v4-flash",
                 speaker=speaker_map[voice_code],
             )
-            AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-            filename = f"analysis_result_{int(time.time())}.wav"
-            save(tts, str(AUDIO_DIR / filename))
-            speech_audio_url = f"/audio/{filename}"
+            speech_audio_url = _wav_data_url(_wav_bytes(tts))
         else:
             voice_note = "Spoken results are currently available for English and Hindi."
 
