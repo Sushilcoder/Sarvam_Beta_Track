@@ -4,6 +4,9 @@ FraudCall Gym is a multilingual fraud-awareness training prototype. Learners lis
 
 The project is for Sarvam AI's **Beta Testers — Early Exclusive Access** track. It explores how Sarvam speech and language products can support Indian-language security awareness and provides a small harness for testing generated scenario audio.
 
+
+Explore: https://github.com/Sushilcoder/Sarvam_Beta_Track
+
 ## Sarvam-powered clips
 
 The browser can generate scenario clips through a local Python server:
@@ -11,11 +14,11 @@ The browser can generate scenario clips through a local Python server:
 - **English:** Bulbul v4 Flash speaks the selected fictional script.
 - **Hindi:** Mayura (`mayura:v1`) translates the English script to Hindi, then Bulbul v4 Flash speaks it.
 
-Generation runs only after the user selects **Generate clip with Sarvam**. The server reads `SARVAM_API_KEY` from `.env` and binds to `127.0.0.1`; the browser never receives the key. Each generation makes one Bulbul request, and Hindi also makes one Mayura request. API use may consume Sarvam account credits.
+Generation runs only after the user selects **Generate clip with Sarvam**. The server reads `SARVAM_API_KEY` from the environment (or `.env` locally); the browser never receives the key. Each generation makes one Bulbul request, and Hindi also makes one Mayura request. API use may consume Sarvam account credits.
 
 ## Audio fraud analysis
 
-The portal accepts standard WAV uploads up to 30 seconds and 10 MB. It checks duration in the browser and again on the server. Saaras v4 transcribes in one of 23 supported languages or auto-detects; Sarvam Translate converts non-English transcripts to English for Sarvam 105B and Prism. The result includes the transcript, an explanation, a low/medium/high risk choice with probabilities, and optional Bulbul narration in English or Hindi. Voice origin is always shown as unverified; this flow does not detect human versus AI voices.
+The portal accepts standard WAV uploads up to 30 seconds and 3 MB. It checks duration in the browser and again on the server. Saaras v4 transcribes in one of 23 supported languages or auto-detects; Sarvam Translate converts non-English transcripts to English for Sarvam 105B and Prism. The result includes the transcript, an explanation, a low/medium/high risk choice with probabilities, and optional Bulbul narration in English or Hindi. Voice origin is always shown as unverified; this flow does not detect human versus AI voices.
 
 ## Site language
 
@@ -29,7 +32,15 @@ Audio analysis uses the Saaras REST endpoint, so clips over 30 seconds are rejec
 
 The practice page includes a live voice-coach panel powered by the Sarvam Voice Agents Web SDK. It uses the committed agent `Conversatio-261c30ca-987c`, starts from a learner's button click, and supports microphone mute/end controls plus a live transcript. The browser SDK requests a short-lived signed WebSocket URL through the local Python server; the Python server adds `X-API-Key` from `SARVAM_VOICE_AGENT_API_KEY`, so the key is not included in browser files. After a session, the learner can separately opt in to send its text transcript to 105B and Prism for coaching feedback.
 
-The FraudCall Arena adds multiple-choice and generated-audio listening challenges. Correct quiz answers earn 20 points, correct listening answers earn 15, and a perfect three-clue practice answer earns 50. Each consecutive correct challenge adds a streak bonus (up to 25 points); a missed challenge resets the current streak. Each challenge awards points once per UTC day. Guests keep progress in browser storage. Signing up transfers that guest score; signed-in progress is stored in `data/fraudcall_gym.sqlite3` with salted PBKDF2 password hashes and an HttpOnly session cookie. This account store belongs to the local development server, so it does not sync across machines and is not ready for public deployment.
+The FraudCall Arena adds multiple-choice and generated-audio listening challenges. Correct quiz answers earn 20 points, correct listening answers earn 15, and a perfect three-clue practice answer earns 50. Starting with the second correct challenge in a row, each one adds a streak bonus of 5 points per extra correct answer (up to 25 points); a missed challenge resets the current streak. Each challenge awards points once per UTC day. Guests keep progress in browser storage. Signing up transfers that guest score; signed-in progress is stored in Neon Postgres (`DATABASE_URL`) with salted PBKDF2 password hashes and an HttpOnly session cookie.
+
+## Sign-in and usage limits
+
+Every Sarvam-powered feature (clip generation, audio analysis, the model lab, coaching, Dictate, site translation, Document AI, dubbing, and the live voice coach) requires a signed-in account. Each account has a daily limit per feature, counted in the `sarvam_usage` table and reset at midnight UTC: 30 clips, 15 analyses, 5 model-lab runs, 20 coaching reviews, 20 dictations, 400 UI translation requests, 10 document scans, 3 dubs, and 10 voice sessions. Adjust them in `SARVAM_DAILY_LIMITS` in `src/server.py`. All POST requests must come from the site's own origin. Uploads are capped at 3 MB because Vercel Functions accept request bodies up to 4.5 MB.
+
+## Deploy on Vercel
+
+`vercel.json` builds the Vite bundle into `web/dist` as static files and serves every `/api/*` route from `api/index.py`, which reuses the handler in `src/server.py`. Generated audio is returned to the browser as inline data URLs, so nothing is written to the read-only deployment filesystem. Set `SARVAM_API_KEY`, `SARVAM_VOICE_AGENT_API_KEY`, and `DATABASE_URL` in the Vercel project.
 
 The first FraudCall Arena expansion is the branching **Parcel Fee Trap**: three opening responses lead to different fictional caller reactions, and the learner chooses how to leave the call. Server-side scoring awards 30 points for choosing a safe exit, with the existing streak bonus. The simulator never collects real payment details or codes.
 
@@ -58,7 +69,7 @@ npm install
 npm run build
 ```
 
-Voice sessions make requests to Sarvam and may use account credits. This proxy is for the local development server only; it is not an authenticated public production proxy.
+Voice sessions make requests to Sarvam and may use account credits. The proxy only forwards requests from signed-in learners, within the daily voice-session limit.
 
 ## Practice prototype
 
