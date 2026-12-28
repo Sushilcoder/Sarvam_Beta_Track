@@ -4,6 +4,9 @@ FraudCall Gym is a multilingual fraud-awareness training prototype. Learners lis
 
 The project is for Sarvam AI's **Beta Testers — Early Exclusive Access** track. It explores how Sarvam speech and language products can support Indian-language security awareness and provides a small harness for testing generated scenario audio.
 
+
+Explore: https://github.com/Sushilcoder/Sarvam_Beta_Track
+
 ## Sarvam-powered clips
 
 The browser can generate scenario clips through a local Python server:
