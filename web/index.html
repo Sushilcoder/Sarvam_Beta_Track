@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102d3b">
-  <title>FraudCall Gym — Practice Lab</title>
+  <title>FraudCall Gym — Dashboard</title>
   <style>
     :root {
       color-scheme: light;
@@ -624,94 +624,170 @@
     @media (max-width:760px) { .task-options { grid-template-columns:1fr; } .task-option { min-height:138px; } }
     @media (max-width:680px) { .lab-options { grid-template-columns:1fr; } }
     @media (prefers-reduced-motion: reduce) { .result.show, .task-panel { animation: none; } }
+
+    .close-dashboard-menu { display:none; }
+    .active-voice-notice { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#223a34; color:#dcf9ed; padding:10px 18px; border-bottom:1px solid #497c6b; position:sticky; top:0; z-index:12; }
+    .active-voice-notice a { color:#a1f3dc; font-weight:750; }
+    .dashboard-view .content-card,.dashboard-view .grid > .card,.dashboard-view .product-section { animation:none; }
+    @media(max-width:900px) { .dashboard-sidebar .close-dashboard-menu { display:block; flex-shrink:0; color:#dff8f3; border:1px solid #3b626a; border-radius:9px; background:#18313c; margin:7px 0 12px; padding:10px; font-weight:750; } }
+    /* Module workspace — one mounted view at a time, with stable in-page state. */
+    .dashboard-shell { width:100%; max-width:none; margin:0; padding:0; display:grid; grid-template-columns:248px minmax(0,1fr); min-height:100vh; align-items:start; }
+    .dashboard-sidebar { height:100vh; height:100dvh; position:sticky; top:0; display:flex; flex-direction:column; background:#0b1722; border-right:1px solid #243945; padding:22px 14px 15px; z-index:20; }
+    .dashboard-sidebar .brand { padding:0 7px 22px; border-bottom:1px solid #273a46; flex-shrink:0; gap:10px; }
+    .dashboard-sidebar .brand-mark { width:40px; height:40px; border-radius:12px; font-size:22px; flex:0 0 40px; }
+    .dashboard-sidebar h1 { font:750 1.13rem/1.18 system-ui,sans-serif; letter-spacing:-.035em; color:#effbf9; }
+    .module-navigation { overflow-y:auto; overflow-x:hidden; flex:1; padding:8px 0 15px; scrollbar-width:thin; scrollbar-color:#324b58 transparent; }
+    .nav-group { margin-top:14px; }
+    .nav-group > p { color:#8ca5b1; font-size:.68rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; padding:0 11px; margin:0 0 5px; }
+    .module-link { display:flex; align-items:center; gap:10px; min-height:40px; padding:9px 11px; color:#c4d5dd; text-decoration:none; font-size:.85rem; font-weight:650; border:1px solid transparent; border-radius:9px; line-height:1.3; transition:background .18s,color .18s,border .18s; }
+    .module-link:hover { background:#182f3d; color:#f4fffe; }
+    .module-link[aria-current="page"] { color:#a4f3e7; background:#11373b; border-color:#27605e; box-shadow:inset 3px 0 #50daca; }
+    .nav-icon { width:22px; text-align:center; flex:0 0 22px; color:#6bd4c7; font-size:1.15rem; font-weight:400; }
+    .sidebar-footer { display:flex; align-items:center; gap:8px; flex-shrink:0; border-top:1px solid #273a46; padding:14px 8px 0; color:#93b0b9; font-size:.75rem; }
+    .sidebar-dot { width:7px; height:7px; border-radius:50%; background:#48dab6; box-shadow:0 0 14px #48dab65e; }
+    .dashboard-workspace { min-width:0; min-height:100vh; }
+    .dashboard-topbar { width:100%; min-height:77px; margin:0; padding:12px clamp(16px,3vw,34px); display:flex; flex-wrap:wrap; gap:16px; background:#101e2a; border-bottom:1px solid #2a424d; align-items:center; justify-content:space-between; }
+    .dashboard-header-title { display:flex; align-items:center; gap:10px; min-width:0; margin-right:auto; }
+    .desktop-breadcrumb { font-size:.86rem; color:#a6bdc6; }
+    .desktop-breadcrumb span { padding:0 6px; color:#557780; }
+    .dashboard-topbar .site-language { min-width:150px; width:auto; flex:0 1 170px; }
+    .dashboard-topbar .account-actions { width:auto; margin:0; gap:8px; flex-wrap:wrap; }
+    .dashboard-topbar .btn { font-size:.82rem; padding:9px 13px; }
+    .dashboard-menu,.mobile-brand { display:none; }
+    .dashboard-content { max-width:1550px; margin:0 auto; padding:25px clamp(18px,3vw,38px) 26px; min-width:0; }
+    .dashboard-session { display:flex; justify-content:flex-end; margin-bottom:13px; }
+    .dashboard-session .session { display:flex; align-items:center; flex-wrap:wrap; gap:10px; width:auto; min-width:0; border-radius:10px; padding:7px 12px; }
+    .dashboard-session .session strong,.dashboard-session .session span { font-size:.82rem; }
+    .dashboard-content > .notice { margin:0 0 23px; padding:10px 13px; font-size:.84rem; }
+    .dashboard-view { min-height:520px; min-width:0; animation:dashboard-enter .22s ease-out both; }
+    .dashboard-view[hidden],.dashboard-shell [hidden] { display:none !important; }
+    .module-heading { display:flex; gap:13px; align-items:center; margin:0 0 20px; }
+    .module-heading h2 { font:750 clamp(1.55rem,3vw,2.2rem)/1.18 system-ui,sans-serif; margin:0 0 4px; letter-spacing:-.04em; color:#e9f5f5; }
+    .module-heading h2:focus { outline:none; }
+    .module-heading p { font-size:.94rem; color:#a8bfc8; margin:0; }
+    .module-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:13px; color:#7de2d3; background:#153b40; border:1px solid #245a5c; font-size:1.5rem; flex:0 0 auto; }
+    .heading-icon { width:50px; height:50px; font-size:1.6rem; }
+    .overview-hero { background:radial-gradient(circle at 84% 22%,#1b625b44,transparent 44%),linear-gradient(125deg,#132b37,#0c202b); border:1px solid #34545d; border-radius:18px; padding:clamp(20px,3vw,34px); display:flex; justify-content:space-between; align-items:center; gap:24px; overflow:hidden; }
+    .overview-hero h2 { color:#edf9f7; font-size:clamp(1.6rem,3.4vw,2.7rem); letter-spacing:-.045em; line-height:1.13; margin:0 0 10px; max-width:560px; }
+    .overview-hero p { color:#b4cbd0; margin:0; max-width:560px; }
+    .overview-hero a,.module-next a,.module-empty a,.module-inline-link { text-decoration:none; }
+    .hero-emblem { display:grid; place-items:center; width:clamp(100px,17vw,180px); aspect-ratio:1; flex-shrink:0; border:1px solid #419a8b60; border-radius:50%; box-shadow:0 0 0 14px #42bca20a,0 0 0 28px #42bca207; }
+    .hero-emblem span { display:grid; place-items:center; width:70%; height:70%; border-radius:24%; color:#8ae6d5; background:#19423f; font-size:clamp(3rem,6vw,6rem); border:1px solid #40766e; }
+    .dashboard-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:16px 0 26px; }
+    .dashboard-stats a { border:1px solid #2b454e; background:#10212d; border-radius:14px; padding:16px 18px; color:#c6dce0; text-decoration:none; transition:background .16s,border .16s; }
+    .dashboard-stats a:hover { border-color:#429587; background:#143039; }
+    .dashboard-stats span { display:block; color:#a6bdc6; font-size:.8rem; font-weight:700; }
+    .dashboard-stats strong { display:block; color:#e5f9f5; font-size:1.8rem; line-height:1.3; }
+    .directory-heading { margin:0 0 12px; font-size:1.18rem; color:#e6f5f3; }
+    .module-directory { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .dashboard-card { display:flex; align-items:flex-start; gap:11px; text-decoration:none; border:1px solid #2b424e; border-radius:14px; background:#10212d; padding:16px; min-width:0; min-height:121px; position:relative; transition:background .16s,border-color .16s,transform .16s; }
+    .dashboard-card:hover { transform:translateY(-2px); border-color:#469a8d; background:#142b36; }
+    .dashboard-card .module-icon { width:38px; height:38px; border-radius:10px; font-size:1.25rem; }
+    .dashboard-card h3 { margin:0 16px 4px 0; color:#eaf6f5; font-size:.98rem; line-height:1.3; }
+    .dashboard-card p { margin:0; color:#a5bdc6; font-size:.81rem; line-height:1.5; overflow-wrap:anywhere; }
+    .card-arrow { position:absolute; top:15px; right:13px; color:#70cfc3; }
+    .dashboard-view .game-zone,.dashboard-view .product-section,.dashboard-view .game-grid { margin:0 0 15px; }
+    .dashboard-view .game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+    .dashboard-view .module-tool,.dashboard-view .escape-room,.dashboard-view .spoken-practice { margin:0; }
+    .dashboard-view .module-tool { padding:clamp(17px,2.5vw,27px); }
+    .dashboard-view .module-tool .audio-top { margin-bottom:16px; }
+    .dashboard-view .module-tool .audio-top strong { font-size:1.15rem; }
+    .dashboard-view .content-card,.dashboard-view .card,.dashboard-view .module-tool { min-width:0; overflow-wrap:anywhere; }
+    .dashboard-view #dictatePanel { margin-top:15px; }
+    .dashboard-view .game-card { min-width:0; overflow-wrap:anywhere; }
+    .dashboard-view .module-next { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; }
+    .module-inline-link { display:inline-flex; color:#78e0d1; font-weight:700; font-size:.87rem; margin:7px 0; }
+    .module-inline-link:hover { text-decoration:underline; }
+    .module-empty { margin-top:14px; }
+    .module-empty h3,.account-home h3,.progress-achievements h3 { margin:10px 0 5px; color:#edf8f8; }
+    .module-empty p,.account-home p,.progress-achievements p { color:#a9c2ca; margin:0 0 13px; }
+    .module-empty a { display:inline-flex; }
+    .progress-achievements { margin-top:16px; }
+    #dashboardAchievementGrid { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:16px; }
+    .dashboard-badge { display:flex; flex-direction:column; gap:5px; background:#0b1a25; border:1px solid #304754; border-radius:13px; padding:15px; min-width:0; }
+    .dashboard-badge.earned { border-color:#489980; background:#12342f; }
+    .dashboard-badge > span { font-size:1.5rem; }
+    .dashboard-badge strong { color:#e5f6f4; }
+    .dashboard-badge p { margin:0; font-size:.78rem; flex:1; }
+    .dashboard-badge small { color:#9fc4c6; }
+    .dashboard-badge progress { width:100%; height:8px; accent-color:#4ad3b8; }
+    #confidenceDashboardResult .confidence-result,#transcriptDashboardResult .transcript-review { margin:14px 0 0; padding:20px; }
+    .dashboard-workspace .app-footer { margin-top:28px; }
+    @keyframes dashboard-enter { from { opacity:.5; transform:translateY(5px); } to { opacity:1; transform:none; } }
+    @media(max-width:1250px) { .module-directory { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:900px) {
+      .dashboard-shell { grid-template-columns:1fr; }
+      .dashboard-sidebar { display:none; width:min(300px,88vw); position:fixed; top:0; bottom:0; left:0; box-shadow:0 0 0 100vmax #030c169c,0 0 30px #0009; }
+      .dashboard-sidebar.is-open { display:flex; }
+      .dashboard-menu { display:inline-grid; place-items:center; color:#e9f9f5; background:#183240; border:1px solid #365763; border-radius:9px; width:40px; height:40px; font-size:1.25rem; }
+      .mobile-brand { display:inline; color:#ecf9f7; font-weight:800; text-decoration:none; }
+      .desktop-breadcrumb { display:none; }
+      .dashboard-topbar { padding:12px 18px; }
+    }
+    @media(max-width:650px) {
+      .dashboard-content { padding:18px 13px 28px; }
+      .dashboard-view .game-grid,#dashboardAchievementGrid { grid-template-columns:1fr; }
+      .dashboard-topbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px 12px; align-items:center; padding:10px 13px; }
+      .dashboard-header-title { grid-column:1/-1; }
+      .dashboard-topbar .site-language { min-width:0; width:100%; gap:3px; }
+      .dashboard-topbar .site-language select { min-height:38px; padding:7px 24px 7px 9px; }
+      .dashboard-topbar .account-actions { justify-content:flex-end; max-width:190px; }
+      .dashboard-topbar .account-actions .btn { font-size:.76rem; padding:8px 10px; min-height:38px; }
+      .dashboard-topbar .account-name { max-width:180px; overflow-wrap:anywhere; }
+      .module-directory { grid-template-columns:1fr; }
+      .dashboard-card { min-height:0; }
+      .dashboard-stats { gap:7px; }
+      .dashboard-stats a { padding:10px 9px; }
+      .dashboard-stats span { font-size:.73rem; }
+      .dashboard-stats strong { font-size:1.4rem; }
+      .hero-emblem { display:none; }
+      .overview-hero { padding:20px; }
+      .dashboard-session { justify-content:flex-start; }
+      .dashboard-view .game-hero { padding:16px; }
+      .dashboard-view #analyze .grid { grid-template-columns:1fr !important; }
+    }
+    @media(prefers-reduced-motion:reduce) { .dashboard-view,.dashboard-card,.module-link { animation:none; transition:none; } .dashboard-card:hover { transform:none; } }
+
   </style>
 </head>
 <body>
-  <main class="shell">
-    <div class="announcement">✦ Multilingual fraud awareness · Practice safely across Indian languages <a href="#analysisHeading">Explore audio analysis →</a></div>
-    <header class="topbar">
-      <div class="brand">
+  <main class="shell dashboard-shell">
+  <aside class="dashboard-sidebar" id="dashboardSidebar">
+    <div class="brand">
         <div class="brand-mark" aria-hidden="true">◈</div>
         <div><h1>FraudCall Gym</h1></div>
       </div>
-      <nav class="navlinks" aria-label="Main navigation">
-        <a href="#gameZone">Arena</a><a href="#how-it-works">How it works</a><a href="#practice">Practice</a><a href="#analysisHeading">Audio analysis</a>
-      </nav>
+    <nav class="module-navigation" aria-label="Dashboard modules"><div class="nav-group"><p>Workspace</p><a href="#overview" class="module-link" data-module-link="overview"><span class="nav-icon" aria-hidden="true" data-translation-skip>⌂</span><span>Overview</span></a></div><div class="nav-group"><p>Learn & practise</p><a href="#arena" class="module-link" data-module-link="arena"><span class="nav-icon" aria-hidden="true" data-translation-skip>◈</span><span>FraudCall Arena</span></a><a href="#progress" class="module-link" data-module-link="progress"><span class="nav-icon" aria-hidden="true" data-translation-skip>★</span><span>My progress</span></a><a href="#simulator" class="module-link" data-module-link="simulator"><span class="nav-icon" aria-hidden="true" data-translation-skip>☎︎</span><span>Call simulator</span></a><a href="#practice-lab" class="module-link" data-module-link="practice-lab"><span class="nav-icon" aria-hidden="true" data-translation-skip>♫</span><span>Practice lab</span></a><a href="#voice-coach" class="module-link" data-module-link="voice-coach"><span class="nav-icon" aria-hidden="true" data-translation-skip>◉</span><span>Live voice coach</span></a><a href="#safe-response" class="module-link" data-module-link="safe-response"><span class="nav-icon" aria-hidden="true" data-translation-skip>✓</span><span>Safe-response practice</span></a></div><div class="nav-group"><p>Check & review</p><a href="#audio-analysis" class="module-link" data-module-link="audio-analysis"><span class="nav-icon" aria-hidden="true" data-translation-skip>≋</span><span>Audio analysis</span></a><a href="#confidence" class="module-link" data-module-link="confidence"><span class="nav-icon" aria-hidden="true" data-translation-skip>◐</span><span>Confidence check</span></a><a href="#transcript" class="module-link" data-module-link="transcript"><span class="nav-icon" aria-hidden="true" data-translation-skip>▤</span><span>Transcript review</span></a><a href="#message-scanner" class="module-link" data-module-link="message-scanner"><span class="nav-icon" aria-hidden="true" data-translation-skip>▧</span><span>Message scanner</span></a></div><div class="nav-group"><p>Experiment</p><a href="#beta-lab" class="module-link" data-module-link="beta-lab"><span class="nav-icon" aria-hidden="true" data-translation-skip>⚗︎</span><span>Beta model lab</span></a><a href="#content-studio" class="module-link" data-module-link="content-studio"><span class="nav-icon" aria-hidden="true" data-translation-skip>✦</span><span>Content Studio</span></a></div><div class="nav-group"><p>Settings</p><a href="#language-settings" class="module-link" data-module-link="language-settings"><span class="nav-icon" aria-hidden="true" data-translation-skip>文</span><span>Language settings</span></a><a href="#account" class="module-link" data-module-link="account"><span class="nav-icon" aria-hidden="true" data-translation-skip>◎</span><span>My account</span></a></div></nav>
+    <button id="closeDashboardMenu" class="close-dashboard-menu" type="button">Close menu ×</button><div class="sidebar-footer"><span class="sidebar-dot"></span><span>Sarvam AI · Beta Testers</span></div>
+  </aside>
+  <div class="dashboard-workspace">
+    <header class="topbar dashboard-topbar">
+      <div class="dashboard-header-title"><button id="dashboardMenu" class="dashboard-menu" type="button" aria-expanded="false" aria-controls="dashboardSidebar" aria-label="Toggle module menu">☰</button><a href="#overview" class="mobile-brand">FraudCall Gym</a><span class="desktop-breadcrumb">FraudCall Gym <span aria-hidden="true">/</span> Workspace</span></div>
       <div class="site-language">
         <label for="siteLanguage">🌐 Site language</label>
-        <select id="siteLanguage" aria-describedby="siteLanguageStatus">
+        <select id="siteLanguage" aria-describedby="siteLanguageStatus" data-translation-skip="">
           <option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="en-IN" selected>English</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option>
         </select>
         <p id="siteLanguageStatus" class="site-language-status" role="status" aria-live="polite">All 23 text languages</p>
       </div>
-      <div class="session" aria-live="polite">
-        <strong id="sessionRounds">0 rounds completed</strong>
-        <span id="sessionScore">0 warning signs spotted</span>
-      </div>
       <div class="account-actions" aria-label="Account">
-        <span id="accountName" class="account-name" hidden></span>
+        <span id="accountName" class="account-name" hidden data-translation-skip=""></span>
         <button id="loginButton" class="btn secondary" type="button">Log in</button>
         <button id="signupButton" class="btn" type="button">Create account</button>
         <button id="logoutButton" class="btn secondary" type="button" hidden>Log out</button>
       </div>
     </header>
-
-    <section class="hero">
-      <p class="eyebrow">A safer call starts with a little practice</p>
-      <h2>Trust your instincts.<br>Learn the signs.</h2>
-      <p>Practice with fictional calls, or analyze a short recording in your language. Get clear clues and safer next steps.</p>
-      <div class="hero-actions">
-        <a class="hero-primary" href="#gameZone">Play a challenge ↓</a>
-        <a class="hero-primary" href="#practice">Start a practice round ↓</a>
-        <a class="hero-secondary" href="#analysisHeading">Analyze a call</a>
-        <a class="hero-secondary" href="#analysisLanguage">23 text languages</a>
-      </div>
-      <div class="hero-visual" aria-hidden="true">
-        <span class="orb">अ</span><svg class="hero-wave" viewBox="0 0 320 42"><path d="M2 21 C22 21 22 7 42 7 S62 35 82 35 102 13 122 13 142 28 162 28 182 6 202 6 222 35 242 35 262 15 282 15 302 21 318 21"/><path d="M2 21 C22 21 22 35 42 35 S62 7 82 7 102 29 122 29 142 14 162 14 182 36 202 36 222 7 242 7 262 27 282 27 302 21 318 21"/></svg><span class="orb">▶</span>
-      </div>
-    </section>
-
-    <nav id="steps" class="steps" aria-label="Practice steps">
-      <div class="step current" id="stepListen"><span class="step-num">1</span> Listen</div>
-      <div class="step" id="stepAnswer"><span class="step-num">2</span> Spot the signs</div>
-      <div class="step" id="stepReview"><span class="step-num">3</span> Review</div>
-    </nav>
-
-    <div class="notice" role="note">
+    <div id="activeVoiceNotice" class="active-voice-notice" hidden role="status"><span>Microphone session in progress.</span><a href="#voice-coach" id="activeVoiceLink">Return to recording</a><button class="btn secondary small" type="button" id="activeVoiceStop">Stop recording</button></div>
+    <div class="dashboard-content" id="dashboardContent">
+      <div class="dashboard-session"><div class="session" aria-live="polite">
+        <strong id="sessionRounds">0 rounds completed</strong>
+        <span id="sessionScore">0 warning signs spotted</span>
+      </div></div>
+      <div class="notice" role="note">
       <span class="notice-icon" aria-hidden="true">🛡</span>
-      <p><strong>Practice safely.</strong> These calls are fictional. Never share a real password, OTP, bank detail, or payment information.</p>
+      <p><strong>Stay safe.</strong> Practice calls are fictional. Never share a real password, OTP, bank detail, or payment information.</p>
     </div>
-
-    <section class="task-picker" aria-labelledby="taskHeading">
-      <h2 id="taskHeading">What would you like to do?</h2>
-      <p>Choose one. You can switch any time.</p>
-      <div class="task-options" role="group" aria-label="Choose a task">
-        <button class="task-option" type="button" data-mode-choice="practice" aria-pressed="true"><span class="path-top"><span class="task-icon" aria-hidden="true">🎧</span><span class="path-tag">Start here · 5 min</span></span><span><strong>Practice spotting a scam</strong><small>Listen to a fictional call, identify the clues, and get friendly feedback.</small></span><span class="path-action">Open practice path <span aria-hidden="true">→</span></span></button>
-        <button class="task-option" type="button" data-mode-choice="check" aria-pressed="false"><span class="path-top"><span class="task-icon" aria-hidden="true">🔎</span><span class="path-tag">Quick check · 2 min</span></span><span><strong>Review a call or message</strong><small>Get a transcript and plain-language warning signs from a short recording or screenshot.</small></span><span class="path-action">Open review tools <span aria-hidden="true">→</span></span></button>
-        <button class="task-option" type="button" data-mode-choice="lab" aria-pressed="false"><span class="path-top"><span class="task-icon" aria-hidden="true">🧪</span><span class="path-tag">For testers</span></span><span><strong>Explore the model lab</strong><small>Compare language versions and see how Sarvam models handle a fictional scenario.</small></span><span class="path-action">Open model lab <span aria-hidden="true">→</span></span></button>
-      </div>
-      <p id="modeStatus" aria-live="polite">Step 1 of 3: choose a fictional call, then listen and answer when you’re ready.</p>
-    </section>
-
-    <section id="gameZone" class="game-zone" aria-labelledby="gameHeading">
-      <div class="game-hero">
-        <div>
-          <p class="game-kicker">FraudCall Arena · learn by playing</p>
-          <h2 id="gameHeading">Train your scam-spotting instincts.</h2>
-          <p class="game-hero-copy">Answer a quick question or listen to a fictional call. Earn points for correct answers and build a streak as you learn.</p>
-          <p id="saveNote" class="save-note">Playing as a guest. Create an account to save your points and streak across visits.</p>
-        </div>
-        <div>
-          <div class="player-stats" aria-label="Your game progress">
-            <div class="player-stat"><span>Total points</span><strong id="gamePoints">0</strong></div>
-            <div class="player-stat"><span>Current streak</span><strong id="gameStreak">0 ✦</strong></div>
-            <div class="player-stat"><span>Best streak</span><strong id="gameBestStreak">0</strong></div>
-          </div>
-          <div class="xp-wrap" aria-label="Level progress"><div class="xp-label"><span id="gameLevel">Starter · Level 1</span><span id="xpLabel">0 / 100 XP</span></div><div class="xp-track"><div id="xpFill" class="xp-fill"></div></div><button id="showAchievements" class="btn secondary small" type="button" hidden>🏅 View achievements</button></div>
-        </div>
-      </div>
-
-      <div class="game-grid">
+      <section class="dashboard-view" id="view-overview" data-view="overview" aria-labelledby="title-overview"><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>⌂</div><div><h2 id="title-overview" tabindex="-1">Overview</h2><p>Choose a module to learn, practise or review suspicious content.</p></div></div><div class="overview-hero"><div><h2>Build your scam-spotting instincts.</h2><p>Practise safely with fictional calls, interactive challenges and multilingual AI tools.</p><div class="actions"><a class="btn" href="#arena">Start a challenge <span aria-hidden="true">→</span></a><a class="btn secondary" href="#audio-analysis">Review a call</a></div></div><div class="hero-emblem" aria-hidden="true" data-translation-skip><span>◈</span></div></div><div class="dashboard-stats" aria-label="Training summary"><a href="#progress"><span>Total points</span><strong id="overviewPoints">0</strong></a><a href="#progress"><span>Current streak</span><strong id="overviewStreak">0</strong></a><a href="#progress"><span>Current level</span><strong id="overviewLevel">1</strong></a></div><h2 class="directory-heading">Explore modules</h2><div class="module-directory"><a class="dashboard-card" href="#arena"><span class="module-icon" aria-hidden="true" data-translation-skip>◈</span><div><h3>FraudCall Arena</h3><p>Take a quick quiz or listen to a fictional call.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#progress"><span class="module-icon" aria-hidden="true" data-translation-skip>★</span><div><h3>My progress</h3><p>See your points, levels, streaks and achievements.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#simulator"><span class="module-icon" aria-hidden="true" data-translation-skip>☎︎</span><div><h3>Call simulator</h3><p>Explore a fictional conversation and practise ending it safely.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#practice-lab"><span class="module-icon" aria-hidden="true" data-translation-skip>♫</span><div><h3>Practice lab</h3><p>Generate a fictional call and identify its warning signs.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#voice-coach"><span class="module-icon" aria-hidden="true" data-translation-skip>◉</span><div><h3>Live voice coach</h3><p>Speak with the AI coach and decide whether to share your transcript for feedback.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#safe-response"><span class="module-icon" aria-hidden="true" data-translation-skip>✓</span><div><h3>Safe-response practice</h3><p>Rehearse how to decline suspicious requests and verify independently.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#audio-analysis"><span class="module-icon" aria-hidden="true" data-translation-skip>≋</span><div><h3>Audio analysis</h3><p>Transcribe a WAV recording and review possible warning signs.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#confidence"><span class="module-icon" aria-hidden="true" data-translation-skip>◐</span><div><h3>Confidence check</h3><p>Record your first impression before reviewing the model assessment.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#transcript"><span class="module-icon" aria-hidden="true" data-translation-skip>▤</span><div><h3>Transcript review</h3><p>Mark transcript lines and reflect on the warning signs.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#message-scanner"><span class="module-icon" aria-hidden="true" data-translation-skip>▧</span><div><h3>Message scanner</h3><p>Review a screenshot or PDF for potential warning signs.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#beta-lab"><span class="module-icon" aria-hidden="true" data-translation-skip>⚗︎</span><div><h3>Beta model lab</h3><p>Compare generated speech, transcription and model assessments.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#content-studio"><span class="module-icon" aria-hidden="true" data-translation-skip>✦</span><div><h3>Content Studio</h3><p>Generate a dubbed practice clip in a supported language.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#language-settings"><span class="module-icon" aria-hidden="true" data-translation-skip>文</span><div><h3>Language settings</h3><p>Choose the language for website text and supported tools.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a><a class="dashboard-card" href="#account"><span class="module-icon" aria-hidden="true" data-translation-skip>◎</span><div><h3>My account</h3><p>Manage sign-in and keep your progress across visits.</p></div><span class="card-arrow" aria-hidden="true" data-translation-skip>→</span></a></div></section><section class="dashboard-view" id="view-arena" data-view="arena" aria-labelledby="title-arena" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>◈</div><div><h2 id="title-arena" tabindex="-1">FraudCall Arena</h2><p>Take a quick quiz or listen to a fictional call.</p></div></div><div id="gameZone" class="game-zone"><div class="game-grid">
         <article class="game-card" aria-labelledby="quizHeading">
           <div class="game-card-head"><div><p class="game-kicker">Quick challenge</p><h3 id="quizHeading">What would you do?</h3><p>Choose the safest response.</p></div><span id="quizPointsTag" class="points-tag">+20 points</span></div>
           <p id="quizQuestion" class="quiz-question"></p>
@@ -721,7 +797,7 @@
         </article>
 
         <article class="game-card" aria-labelledby="listenGameHeading">
-          <div class="game-card-head"><div><p class="game-kicker">Listen & spot</p><h3 id="listenGameHeading">Can you catch the clue?</h3><p>Play a fictional call, then pick its main warning sign.</p></div><span class="points-tag">+15 points</span></div>
+          <div class="game-card-head"><div><p class="game-kicker">Listen &amp; spot</p><h3 id="listenGameHeading">Can you catch the clue?</h3><p>Play a fictional call, then pick its main warning sign.</p></div><span class="points-tag">+15 points</span></div>
           <label for="gameScenario">Choose a practice call</label>
           <select id="gameScenario"><option value="parcel">Fake parcel fee</option><option value="bank">Fake bank KYC call</option><option value="prize">Fake prize fee</option></select>
           <button id="generateGameClip" class="btn full" type="button">Create listening challenge</button>
@@ -732,9 +808,22 @@
           <button id="submitListen" class="btn secondary" type="button" disabled>Check listening answer</button>
           <p id="listenFeedback" class="quiz-feedback" role="status" aria-live="polite"></p>
         </article>
-      </div>
-
-      <section class="escape-room" aria-labelledby="escapeHeading">
+      </div></div><div class="module-next"><a class="btn secondary" href="#simulator">Try the call simulator →</a><a class="btn secondary" href="#progress">View my progress →</a></div></section><section class="dashboard-view" id="view-progress" data-view="progress" aria-labelledby="title-progress" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>★</div><div><h2 id="title-progress" tabindex="-1">My progress</h2><p>See your points, levels, streaks and achievements.</p></div></div><div class="game-hero">
+        <div>
+          <p class="game-kicker">Learning progress</p>
+          <h2 id="gameHeading">Your training progress</h2>
+          <p class="game-hero-copy">Track your points, streaks, levels and achievements as you practise.</p>
+          <p id="saveNote" class="save-note">Playing as a guest. Create an account to save your points and streak across visits.</p>
+        </div>
+        <div>
+          <div class="player-stats" aria-label="Your game progress">
+            <div class="player-stat"><span>Total points</span><strong id="gamePoints">0</strong></div>
+            <div class="player-stat"><span>Current streak</span><strong id="gameStreak">0 ✦</strong></div>
+            <div class="player-stat"><span>Best streak</span><strong id="gameBestStreak">0</strong></div>
+          </div>
+          <div class="xp-wrap" aria-label="Level progress"><div class="xp-label"><span id="gameLevel">Starter · Level 1</span><span id="xpLabel">0 / 100 XP</span></div><div class="xp-track"><div id="xpFill" class="xp-fill"></div></div><button id="showAchievements" class="btn secondary small" type="button" hidden>🏅 View achievements</button></div>
+        </div>
+      </div><div class="content-card progress-achievements"><h3>Achievements</h3><p>Build safe habits and reach training milestones.</p><div id="dashboardAchievementGrid" class="achievement-grid"></div><div class="module-next"><a class="btn" href="#arena">Continue training →</a></div></div></section><section class="dashboard-view" id="view-simulator" data-view="simulator" aria-labelledby="title-simulator" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>☎︎</div><div><h2 id="title-simulator" tabindex="-1">Call simulator</h2><p>Explore a fictional conversation and practise ending it safely.</p></div></div><section class="escape-room module-tool" aria-labelledby="escapeHeading">
         <div class="escape-head">
           <div><p class="game-kicker">Branching call · fictional</p><h3 id="escapeHeading">The parcel fee trap</h3><p>Choose what you’d do. The caller responds to your choice, then you decide how to finish.</p></div>
           <span class="points-tag">+30 points</span>
@@ -753,128 +842,11 @@
             <ul><li>Take your time</li><li>Never share real codes or bank details</li><li>There is always a safe way to stop and verify</li></ul>
           </aside>
         </div>
-      </section>
-
-      <section class="spoken-practice" aria-labelledby="spokenPracticeHeading">
-        <div class="spoken-practice-head"><p class="game-kicker">Speak it once · practice safely</p><h3 id="spokenPracticeHeading">Rehearse your safe response</h3><p>Try saying what you’d do if someone asked for a code or urgent payment. Dictate will turn your short recording into text.</p></div>
-        <div class="response-prompt"><strong>Practice situation:</strong> A caller says your account will be blocked unless you read out a one-time code. <strong>Your goal:</strong> decline, end the call, and verify using an official number you find yourself.</div>
-        <div class="response-controls">
-          <label class="sr-only" for="safeResponseLanguage">Recording language</label>
-          <select id="safeResponseLanguage"><option value="en-IN">English</option><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select>
-          <button id="startSafeResponse" class="btn" type="button" disabled>Record my response</button>
-          <button id="stopSafeResponse" class="btn secondary" type="button" disabled>Stop recording</button>
-          <span id="safeResponseTimer" class="points-tag" aria-live="polite">30 sec max</span>
-        </div>
-        <label class="response-consent"><input id="safeResponseConsent" type="checkbox"><span>I agree to send this short recording to Sarvam Dictate for transcription. I will not speak a real password, code, phone number, or banking detail.</span></label>
-        <p id="safeResponseStatus" class="game-toast" role="status" aria-live="polite">Allow microphone access when prompted. You can stop early; recording ends at 30 seconds.</p>
-        <label for="safeResponseText">Your response, transcribed</label>
-        <textarea id="safeResponseText" class="response-transcript" placeholder="Your spoken response will appear here. You can edit it before requesting feedback." disabled></textarea>
-        <label class="response-consent"><input id="safeCoachConsent" type="checkbox" disabled><span>Send this transcript to Sarvam 105B for supportive feedback on whether it sets a clear boundary and verifies independently.</span></label>
-        <button id="reviewSafeResponse" class="btn" type="button" disabled>Review my response</button>
-        <div id="safeResponseFeedback" class="response-feedback" hidden aria-live="polite"></div>
-      </section>
-    </section>
-
-    <section id="how-it-works" class="product-section" aria-labelledby="howHeading">
-      <div class="section-heading">
-          <div><p class="section-kicker">How it works</p><h2 id="howHeading">A clear path from practice to insight</h2><p>Ten Sarvam products power scenario generation, live practice, multilingual review, and beta-model comparisons.</p></div>
-      </div>
-      <div class="model-grid">
-        <article class="model-card"><span class="model-icon">01</span><h3>Saaras v4</h3><p>Transcribes submitted call audio and identifies the language.</p></article>
-        <article class="model-card"><span class="model-icon">02</span><h3>Mayura + Translate</h3><p>Creates scenario language variants and normalizes transcripts.</p></article>
-        <article class="model-card"><span class="model-icon">03</span><h3>Sarvam 105B</h3><p>Explains warning signs and gives practice feedback.</p></article>
-        <article class="model-card"><span class="model-icon">04</span><h3>Prism</h3><p>Scores fictional warning signs and risk dimensions.</p></article>
-        <article class="model-card"><span class="model-icon">05</span><h3>Bulbul v4 Flash</h3><p>Speaks fictional scenarios in supported languages.</p></article>
-        <article class="model-card"><span class="model-icon">06</span><h3>Token Factory</h3><p>Optionally compares a second model’s review with 105B.</p></article>
-        <article class="model-card"><span class="model-icon">07</span><h3>Dictate</h3><p>Turns a short spoken learner reflection into clean text.</p></article>
-        <article class="model-card"><span class="model-icon">08</span><h3>Document AI</h3><p>Extracts text from a message screenshot or PDF.</p></article>
-        <article class="model-card"><span class="model-icon">09</span><h3>Voice Agents</h3><p>Hosts a live fictional fraud-awareness practice session.</p></article>
-        <article class="model-card"><span class="model-icon">10</span><h3>Content Studio</h3><p>Dubs built-in fictional clips for language practice.</p></article>
-      </div>
-      <div class="language-band"><strong>Audio analysis · 23 languages</strong><div class="language-pills"><span>Hindi</span><span>English</span><span>Bengali</span><span>Tamil</span><span>Telugu</span><span>Gujarati</span><span>Kannada</span><span>Malayalam</span><span>Marathi</span><span>Punjabi</span><span>Odia</span><span>+ 11 more</span></div></div>
-    </section>
-
-    <section id="analyze" class="content-card product-section task-panel" data-mode-panel="check" aria-labelledby="analysisHeading">
-      <div class="card-head">
-        <div>
-          <h3 id="analysisHeading">Analyze a call recording</h3>
-          <p>Upload a WAV clip up to 30 seconds for multilingual transcript and scam-risk analysis.</p>
-        </div>
-        <span class="number-tag">30 sec max</span>
-      </div>
-      <div class="grid" style="grid-template-columns:1fr 1fr">
-        <div>
-          <label for="analysisLanguage">Audio language</label>
-          <select id="analysisLanguage">
-            <option value="unknown">Auto-detect (23 languages)</option>
-            <option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option>
-            <option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option>
-            <option value="en-IN">English</option><option value="gu-IN">Gujarati</option>
-            <option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option>
-            <option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option>
-            <option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option>
-            <option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option>
-            <option value="ne-IN">Nepali</option><option value="od-IN">Odia</option>
-            <option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option>
-            <option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option>
-            <option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option>
-            <option value="ur-IN">Urdu</option>
-          </select>
-          <label for="analysisFile">WAV recording</label>
-          <input id="analysisFile" type="file" accept=".wav,audio/wav,audio/x-wav">
-          <p id="uploadStatus" class="field-hint" role="status" aria-live="polite">Select a WAV recording. It must be 30 seconds or shorter.</p>
-        </div>
-        <div>
-          <label for="voiceLanguage">Read the result aloud</label>
-          <select id="voiceLanguage">
-            <option value="en-IN">English</option>
-            <option value="hi-IN">Hindi</option>
-            <option value="none">Written result only</option>
-          </select>
-          <p id="voiceLanguageNote" class="field-hint">Spoken results are enabled for English and Hindi. In other site languages, the written result follows your selection.</p>
-          <fieldset class="confidence-check">
-            <legend>Your first impression · optional</legend>
-            <p>Before you see the review, how does this call feel?</p>
-            <div class="confidence-options">
-              <label class="confidence-option"><input type="radio" name="userRisk" value="low"> <span>Seems okay</span></label>
-              <label class="confidence-option"><input type="radio" name="userRisk" value="unsure"> <span>Not sure</span></label>
-              <label class="confidence-option"><input type="radio" name="userRisk" value="high"> <span>Seems suspicious</span></label>
-            </div>
-            <div class="certainty-row"><label for="analysisCertainty">How sure are you?</label><select id="analysisCertainty" disabled><option value="guess">Just a guess</option><option value="fairly">Fairly sure</option><option value="very">Very sure</option></select></div>
-          </fieldset>
-          <div class="actions"><button id="analyzeAudio" class="btn full" type="button" disabled>Analyze audio</button></div>
-        </div>
-      </div>
-      <section id="analysisResult" class="result card analysis-result" aria-live="polite"></section>
-    </section>
-
-    <div class="grid lab-grid">
-      <section id="stressLab" class="content-card task-panel" data-mode-panel="lab" aria-labelledby="stressHeading">
-        <div class="card-head"><div><p class="section-kicker">Beta model lab</p><h3 id="stressHeading">Stress-test one scenario across languages</h3><p>Compare the same fictional warning signs after translation, then review the language versions with Sarvam models.</p></div><span class="number-tag">Text-only test</span></div>
-        <div class="lab-options">
-          <div><label for="stressScenario">Scenario</label><select id="stressScenario"></select></div>
-          <div><label for="stressLanguage">Compare with</label><select id="stressLanguage"><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="mr-IN">Marathi</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option></select><p class="field-hint">This audio comparison uses Bulbul voice languages. The site and text tools support all 23 languages.</p></div>
-        </div>
-        <label class="check-row"><input id="includeTokenFactory" type="checkbox"><span>Also compare with Token Factory GLM-5.3. This makes one additional model request and may use account credits.</span></label>
-        <div class="actions"><button id="runStressTest" class="btn" type="button">Run language stress test</button><button id="copyBetaReport" class="btn secondary" type="button" disabled>Copy beta report for Cowork</button></div>
-        <p id="stressStatus" class="toast" role="status" aria-live="polite">Runs on built-in fictional scenario text. Audio is generated for listening; learner uploads aren’t part of this test.</p>
-        <div id="stressResult" class="lab-output result" aria-live="polite"></div>
-      </section>
-
-      <section id="messageScan" class="content-card task-panel" data-mode-panel="check" aria-labelledby="documentHeading">
-        <div class="card-head"><div><p class="section-kicker">Sarvam Vision · Document AI</p><h3 id="documentHeading">Check a suspicious message or notice</h3><p>Extract the text from a screenshot or PDF, then review warning signs with 105B and Prism.</p></div><span class="number-tag">10 MB max</span></div>
-        <label for="documentLanguage">Document language</label>
-        <select id="documentLanguage"><option value="unknown">Auto-detect (23 languages)</option><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="en-IN">English</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select>
-        <label for="messageFile">Message screenshot or PDF</label><input id="messageFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,application/pdf,image/png,image/jpeg,image/tiff">
-        <label class="upload-consent"><input id="documentConsent" type="checkbox">I understand the selected file is sent to Sarvam for text extraction and review. I’ll remove personal or banking details first.</label>
-        <button id="scanMessage" class="btn full" type="button" disabled>Extract and review message</button>
-        <p id="documentStatus" class="toast" role="status" aria-live="polite">Avoid uploading account statements, IDs, passwords, OTPs, or payment details.</p>
-        <div id="documentResult" class="lab-output result" aria-live="polite"></div>
-      </section>
-    </div>
-
-    <div class="grid" id="taskPanels">
-      <section id="practice" class="content-card task-panel" data-mode-panel="practice" aria-labelledby="scenarioHeading">
+      </section></section><section class="dashboard-view" id="view-practice-lab" data-view="practice-lab" aria-labelledby="title-practice-lab" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>♫</div><div><h2 id="title-practice-lab" tabindex="-1">Practice lab</h2><p>Generate a fictional call and identify its warning signs.</p></div></div><nav id="steps" class="steps" aria-label="Practice steps">
+      <div class="step current" id="stepListen"><span class="step-num">1</span> Listen</div>
+      <div class="step" id="stepAnswer"><span class="step-num">2</span> Spot the signs</div>
+      <div class="step" id="stepReview"><span class="step-num">3</span> Review</div>
+    </nav><div class="grid" id="taskPanels"><section id="practice" class="content-card" aria-labelledby="scenarioHeading">
         <div class="card-head">
           <div>
             <h3 id="scenarioHeading">Choose a practice call</h3>
@@ -913,19 +885,56 @@
           <p id="generationMeta" class="subtle" hidden></p>
         </div>
 
-        <div class="more-tools-heading">
-          <h4>More ways to practice</h4>
-          <p>Optional tools: create a translated practice clip, talk with the voice coach, or dictate your reflection.</p>
+        <details id="scriptDetails">
+          <summary>Show source script (builder view)</summary>
+          <p class="subtle">The script is shown for clip review. Keep it hidden from learners during a real practice round.</p>
+          <pre id="script"></pre>
+          <button id="copyScript" class="btn secondary small" type="button">Copy source script</button>
+          <p id="copyStatus" class="toast" role="status" aria-live="polite"></p>
+        </details>
+
+        <details>
+          <summary>Load an audio file instead</summary>
+          <label for="clip" class="subtle">Choose a matching WAV or audio file</label>
+          <input id="clip" type="file" accept="audio/*">
+          <p class="subtle">The selected file is loaded in this browser and is not uploaded.</p>
+        </details>
+      </section><section class="card" aria-labelledby="answerHeading">
+        <div class="card-head">
+          <div>
+            <h3 id="answerHeading">What sounded suspicious?</h3>
+            <p>Write the clues you noticed in your own words.</p>
+          </div>
+          <span class="number-tag">Your turn</span>
         </div>
-        <div class="audio-panel" id="contentStudioPanel">
-          <div class="audio-top"><div class="audio-icon" aria-hidden="true">✦</div><div><strong>Localize a fictional clip with Content Studio</strong><p id="dubStatus" class="audio-status">Dub the built-in English practice scenario into another language.</p></div></div>
-          <label for="dubLanguage">Dub into</label>
-          <select id="dubLanguage"><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="mr-IN">Marathi</option><option value="pa-IN">Punjabi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option></select>
-          <label class="check-row"><input id="dubConsent" type="checkbox"><span>I confirm this is a fictional practice scenario and understand Content Studio processes the generated audio. Dubbing may use account credits.</span></label>
-          <button id="dubScenario" class="btn full" type="button" disabled>Create dubbed practice clip</button>
-          <div id="dubOutput" class="lab-output"></div>
+
+        <label for="answer" class="sr-only">Your answer</label>
+        <div class="audio-panel" id="dictatePanel">
+            <strong>Dictate a practice reflection</strong>
+            <p class="audio-status">Record up to 30 seconds; Dictate turns your speech into clean text for the answer box.</p>
+            <label for="dictateLanguage">Reflection language</label>
+            <select id="dictateLanguage"><option value="auto">Auto-detect</option><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="en-IN">English</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select>
+            <label class="check-row"><input id="dictateConsent" type="checkbox"><span>I understand this short recording is sent to Sarvam Dictate for transcription.</span></label>
+            <div class="reflection-controls"><button id="startReflection" class="btn secondary" type="button" disabled>Record reflection</button><button id="stopReflection" class="btn secondary" type="button" disabled>Stop and transcribe</button></div>
+            <p id="dictateStatus" class="toast" role="status" aria-live="polite"></p>
+          </div>
+          <textarea id="answer" placeholder="For example: They asked for money and rushed me..."></textarea>
+        <p class="field-hint">You can answer in English or Hindi. Your answer stays in this page.</p>
+
+        <button id="hintToggle" class="hint-button" type="button" aria-expanded="false" aria-controls="hintBox">Need a hint?</button>
+        <div id="hintBox" class="hint-box" hidden></div>
+
+        <div class="actions">
+          <button id="check" class="btn" type="button">Check my answer</button>
+          <button id="surprise" class="btn secondary" type="button">Surprise me</button>
         </div>
-        <div class="audio-panel" id="liveVoicePanel" aria-labelledby="liveVoiceHeading">
+
+        <div id="result" class="card result" aria-live="polite"></div>
+        <div class="actions" id="reviewActions" hidden>
+          <button id="replay" class="btn secondary small" type="button">Replay call</button>
+          <button id="next" class="btn small" type="button">Next scenario</button>
+        </div>
+      </section></div></section><section class="dashboard-view" id="view-voice-coach" data-view="voice-coach" aria-labelledby="title-voice-coach" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>◉</div><div><h2 id="title-voice-coach" tabindex="-1">Live voice coach</h2><p>Speak with the AI coach and decide whether to share your transcript for feedback.</p></div></div><div class="content-card module-tool" id="liveVoicePanel" aria-labelledby="liveVoiceHeading">
           <div class="audio-top">
             <div class="audio-icon" aria-hidden="true">🎙</div>
             <div>
@@ -943,68 +952,122 @@
           <label class="check-row"><input id="coachTranslateConsent" type="checkbox"><span>If the live agent speaks English because your selected language is unavailable, allow Sarvam Translate to translate transcript text for this page.</span></label>
           <label class="check-row"><input id="coachReviewConsent" type="checkbox"><span>After the call, send the text transcript to Sarvam 105B and Prism for coaching feedback. Leave unchecked to keep the transcript in this page only.</span></label>
           <div id="coachReview" class="lab-output result" aria-live="polite"></div>
-          <div class="audio-panel" id="dictatePanel">
-            <strong>Dictate a practice reflection</strong>
-            <p class="audio-status">Record up to 30 seconds; Dictate turns your speech into clean text for the answer box.</p>
-            <label for="dictateLanguage">Reflection language</label>
-            <select id="dictateLanguage"><option value="auto">Auto-detect</option><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="en-IN">English</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select>
-            <label class="check-row"><input id="dictateConsent" type="checkbox"><span>I understand this short recording is sent to Sarvam Dictate for transcription.</span></label>
-            <div class="reflection-controls"><button id="startReflection" class="btn secondary" type="button" disabled>Record reflection</button><button id="stopReflection" class="btn secondary" type="button" disabled>Stop and transcribe</button></div>
-            <p id="dictateStatus" class="toast" role="status" aria-live="polite"></p>
-          </div>
           <p class="field-hint">Your browser will ask for microphone access when you start. Use fictional examples only; do not share real passwords, OTPs, or banking details.</p>
+        </div></section><section class="dashboard-view" id="view-safe-response" data-view="safe-response" aria-labelledby="title-safe-response" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>✓</div><div><h2 id="title-safe-response" tabindex="-1">Safe-response practice</h2><p>Rehearse how to decline suspicious requests and verify independently.</p></div></div><section class="spoken-practice module-tool" aria-labelledby="spokenPracticeHeading">
+        <div class="spoken-practice-head"><p class="game-kicker">Speak it once · practice safely</p><h3 id="spokenPracticeHeading">Rehearse your safe response</h3><p>Try saying what you’d do if someone asked for a code or urgent payment. Dictate will turn your short recording into text.</p></div>
+        <div class="response-prompt"><strong>Practice situation:</strong> A caller says your account will be blocked unless you read out a one-time code. <strong>Your goal:</strong> decline, end the call, and verify using an official number you find yourself.</div>
+        <div class="response-controls">
+          <label class="sr-only" for="safeResponseLanguage">Recording language</label>
+          <select id="safeResponseLanguage"><option value="en-IN">English</option><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select>
+          <button id="startSafeResponse" class="btn" type="button" disabled>Record my response</button>
+          <button id="stopSafeResponse" class="btn secondary" type="button" disabled>Stop recording</button>
+          <span id="safeResponseTimer" class="points-tag" aria-live="polite">30 sec max</span>
         </div>
-
-        <details id="scriptDetails">
-          <summary>Show source script (builder view)</summary>
-          <p class="subtle">The script is shown for clip review. Keep it hidden from learners during a real practice round.</p>
-          <pre id="script"></pre>
-          <button id="copyScript" class="btn secondary small" type="button">Copy source script</button>
-          <p id="copyStatus" class="toast" role="status" aria-live="polite"></p>
-        </details>
-
-        <details>
-          <summary>Load an audio file instead</summary>
-          <label for="clip" class="subtle">Choose a matching WAV or audio file</label>
-          <input id="clip" type="file" accept="audio/*">
-          <p class="subtle">The selected file is loaded in this browser and is not uploaded.</p>
-        </details>
-      </section>
-
-      <section class="card task-panel" data-mode-panel="practice" aria-labelledby="answerHeading">
-        <div class="card-head">
-          <div>
-            <h3 id="answerHeading">What sounded suspicious?</h3>
-            <p>Write the clues you noticed in your own words.</p>
-          </div>
-          <span class="number-tag">Your turn</span>
+        <label class="response-consent"><input id="safeResponseConsent" type="checkbox"><span>I agree to send this short recording to Sarvam Dictate for transcription. I will not speak a real password, code, phone number, or banking detail.</span></label>
+        <p id="safeResponseStatus" class="game-toast" role="status" aria-live="polite">Allow microphone access when prompted. You can stop early; recording ends at 30 seconds.</p>
+        <label for="safeResponseText">Your response, transcribed</label>
+        <textarea id="safeResponseText" class="response-transcript" placeholder="Your spoken response will appear here. You can edit it before requesting feedback." disabled></textarea>
+        <label class="response-consent"><input id="safeCoachConsent" type="checkbox" disabled><span>Send this transcript to Sarvam 105B for supportive feedback on whether it sets a clear boundary and verifies independently.</span></label>
+        <button id="reviewSafeResponse" class="btn" type="button" disabled>Review my response</button>
+        <div id="safeResponseFeedback" class="response-feedback" hidden aria-live="polite"></div>
+      </section></section><section class="dashboard-view" id="view-audio-analysis" data-view="audio-analysis" aria-labelledby="title-audio-analysis" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>≋</div><div><h2 id="title-audio-analysis" tabindex="-1">Audio analysis</h2><p>Transcribe a WAV recording and review possible warning signs.</p></div></div><section id="analyze" class="content-card product-section" aria-labelledby="analysisHeading">
+      <div class="card-head">
+        <div>
+          <h3 id="analysisHeading">Analyze a call recording</h3>
+          <p>Upload a WAV clip up to 30 seconds for multilingual transcript and scam-risk analysis.</p>
         </div>
-
-        <label for="answer" class="sr-only">Your answer</label>
-        <textarea id="answer" placeholder="For example: They asked for money and rushed me..."></textarea>
-        <p class="field-hint">You can answer in English or Hindi. Your answer stays in this page.</p>
-
-        <button id="hintToggle" class="hint-button" type="button" aria-expanded="false" aria-controls="hintBox">Need a hint?</button>
-        <div id="hintBox" class="hint-box" hidden></div>
-
-        <div class="actions">
-          <button id="check" class="btn" type="button">Check my answer</button>
-          <button id="surprise" class="btn secondary" type="button">Surprise me</button>
+        <span class="number-tag">30 sec max</span>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <div>
+          <label for="analysisLanguage">Audio language</label>
+          <select id="analysisLanguage">
+            <option value="unknown">Auto-detect (23 languages)</option>
+            <option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option>
+            <option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option>
+            <option value="en-IN">English</option><option value="gu-IN">Gujarati</option>
+            <option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option>
+            <option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option>
+            <option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option>
+            <option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option>
+            <option value="ne-IN">Nepali</option><option value="od-IN">Odia</option>
+            <option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option>
+            <option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option>
+            <option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option>
+            <option value="ur-IN">Urdu</option>
+          </select>
+          <label for="analysisFile">WAV recording</label>
+          <input id="analysisFile" type="file" accept=".wav,audio/wav,audio/x-wav">
+          <p id="uploadStatus" class="field-hint" role="status" aria-live="polite">Select a WAV recording. It must be 30 seconds or shorter.</p>
         </div>
-
-        <div id="result" class="card result" aria-live="polite"></div>
-        <div class="actions" id="reviewActions" hidden>
-          <button id="replay" class="btn secondary small" type="button">Replay call</button>
-          <button id="next" class="btn small" type="button">Next scenario</button>
+        <div>
+          <label for="voiceLanguage">Read the result aloud</label>
+          <select id="voiceLanguage">
+            <option value="en-IN">English</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="none">Written result only</option>
+          </select>
+          <p id="voiceLanguageNote" class="field-hint">Spoken results are enabled for English and Hindi. In other site languages, the written result follows your selection.</p>
+          <a class="module-inline-link" href="#confidence">Add your first impression (optional) →</a><label class="check-row"><input id="analysisConsent" type="checkbox"><span>I consent to send this recording to Sarvam for transcription and review. I have permission to share it and have removed sensitive information.</span></label><div class="actions"><button id="analyzeAudio" class="btn full" type="button" disabled>Analyze audio</button></div>
         </div>
-      </section>
+      </div>
+      <section id="analysisResult" class="result card analysis-result" aria-live="polite"></section>
+    </section><div class="module-next"><a class="btn secondary" href="#confidence">Confidence check →</a><a class="btn secondary" href="#transcript">Transcript review →</a></div></section><section class="dashboard-view" id="view-confidence" data-view="confidence" aria-labelledby="title-confidence" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>◐</div><div><h2 id="title-confidence" tabindex="-1">Confidence check</h2><p>Record your first impression before reviewing the model assessment.</p></div></div><div class="content-card"><p class="field-hint">Choose a WAV recording in Audio analysis first. Your impression stays in this browser and is compared only after analysis.</p><fieldset class="confidence-check">
+            <legend>Your first impression · optional</legend>
+            <p>Before you see the review, how does this call feel?</p>
+            <div class="confidence-options">
+              <label class="confidence-option"><input type="radio" name="userRisk" value="low"> <span>Seems okay</span></label>
+              <label class="confidence-option"><input type="radio" name="userRisk" value="unsure"> <span>Not sure</span></label>
+              <label class="confidence-option"><input type="radio" name="userRisk" value="high"> <span>Seems suspicious</span></label>
+            </div>
+            <div class="certainty-row"><label for="analysisCertainty">How sure are you?</label><select id="analysisCertainty" disabled><option value="guess">Just a guess</option><option value="fairly">Fairly sure</option><option value="very">Very sure</option></select></div>
+          </fieldset><div class="actions"><a class="btn" href="#audio-analysis">Return to audio analysis →</a></div></div><div id="confidenceEmpty" class="content-card module-empty"><h3>No comparison yet</h3><p>After you analyze a recording, the comparison will appear here.</p></div><div id="confidenceDashboardResult"></div></section><section class="dashboard-view" id="view-transcript" data-view="transcript" aria-labelledby="title-transcript" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>▤</div><div><h2 id="title-transcript" tabindex="-1">Transcript review</h2><p>Mark transcript lines and reflect on the warning signs.</p></div></div><div class="content-card module-empty" id="transcriptEmpty"><span class="module-icon" aria-hidden="true" data-translation-skip>▤</span><h3>No transcript yet</h3><p>Analyze a short call recording first. Then return here to mark lines and review your notes.</p><a class="btn" href="#audio-analysis">Go to audio analysis →</a></div><div id="transcriptDashboardResult"></div><div class="module-next"><a class="btn secondary" href="#audio-analysis">Back to assessment →</a></div></section><section class="dashboard-view" id="view-message-scanner" data-view="message-scanner" aria-labelledby="title-message-scanner" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>▧</div><div><h2 id="title-message-scanner" tabindex="-1">Message scanner</h2><p>Review a screenshot or PDF for potential warning signs.</p></div></div><section id="messageScan" class="content-card" aria-labelledby="documentHeading">
+        <div class="card-head"><div><p class="section-kicker">Sarvam Vision · Document AI</p><h3 id="documentHeading">Check a suspicious message or notice</h3><p>Extract the text from a screenshot or PDF, then review warning signs with 105B and Prism.</p></div><span class="number-tag">10 MB max</span></div>
+        <label for="documentLanguage">Document language</label>
+        <select id="documentLanguage"><option value="unknown">Auto-detect (23 languages)</option><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="en-IN">English</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select>
+        <label for="messageFile">Message screenshot or PDF</label><input id="messageFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,application/pdf,image/png,image/jpeg,image/tiff">
+        <label class="upload-consent"><input id="documentConsent" type="checkbox">I understand the selected file is sent to Sarvam for text extraction and review. I’ll remove personal or banking details first.</label>
+        <button id="scanMessage" class="btn full" type="button" disabled>Extract and review message</button>
+        <p id="documentStatus" class="toast" role="status" aria-live="polite">Avoid uploading account statements, IDs, passwords, OTPs, or payment details.</p>
+        <div id="documentResult" class="lab-output result" aria-live="polite"></div>
+      </section></section><section class="dashboard-view" id="view-beta-lab" data-view="beta-lab" aria-labelledby="title-beta-lab" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>⚗︎</div><div><h2 id="title-beta-lab" tabindex="-1">Beta model lab</h2><p>Compare generated speech, transcription and model assessments.</p></div></div><section id="stressLab" class="content-card" aria-labelledby="stressHeading">
+        <div class="card-head"><div><p class="section-kicker">Beta model lab</p><h3 id="stressHeading">Stress-test one scenario across languages</h3><p>Compare the same fictional warning signs after translation, then review the language versions with Sarvam models.</p></div><span class="number-tag">Text-only test</span></div>
+        <div class="lab-options">
+          <div><label for="stressScenario">Scenario</label><select id="stressScenario"></select></div>
+          <div><label for="stressLanguage">Compare with</label><select id="stressLanguage"><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="mr-IN">Marathi</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option></select><p class="field-hint">This audio comparison uses Bulbul voice languages. The site and text tools support all 23 languages.</p></div>
+        </div>
+        <label class="check-row"><input id="includeTokenFactory" type="checkbox"><span>Also compare with Token Factory GLM-5.3. This makes one additional model request and may use account credits.</span></label>
+        <div class="actions"><button id="runStressTest" class="btn" type="button">Run language stress test</button><button id="copyBetaReport" class="btn secondary" type="button" disabled>Copy beta report for Cowork</button></div>
+        <p id="stressStatus" class="toast" role="status" aria-live="polite">Runs on built-in fictional scenario text. Audio is generated for listening; learner uploads aren’t part of this test.</p>
+        <div id="stressResult" class="lab-output result" aria-live="polite"></div>
+      </section></section><section class="dashboard-view" id="view-content-studio" data-view="content-studio" aria-labelledby="title-content-studio" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>✦</div><div><h2 id="title-content-studio" tabindex="-1">Content Studio</h2><p>Generate a dubbed practice clip in a supported language.</p></div></div><div class="content-card module-tool" id="contentStudioPanel">
+          <div class="audio-top"><div class="audio-icon" aria-hidden="true">✦</div><div><strong>Localize a fictional clip with Content Studio</strong><p id="dubStatus" class="audio-status">Dub the built-in English practice scenario into another language.</p></div></div>
+          <label for="dubLanguage">Dub into</label>
+          <select id="dubLanguage"><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="mr-IN">Marathi</option><option value="pa-IN">Punjabi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option></select>
+          <label class="check-row"><input id="dubConsent" type="checkbox"><span>I confirm this is a fictional practice scenario and understand Content Studio processes the generated audio. Dubbing may use account credits.</span></label>
+          <button id="dubScenario" class="btn full" type="button" disabled>Create dubbed practice clip</button>
+          <div id="dubOutput" class="lab-output"></div>
+        </div></section><section class="dashboard-view" id="view-language-settings" data-view="language-settings" aria-labelledby="title-language-settings" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>文</div><div><h2 id="title-language-settings" tabindex="-1">Language settings</h2><p>Choose the language for website text and supported tools.</p></div></div><div class="content-card"><h3>Choose your preferred language</h3><label for="dashboardLanguage">Website language</label><select id="dashboardLanguage" data-translation-skip><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="en-IN" selected>English</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select><p class="field-hint">English and 22 Indian languages are supported for text. Voice generation, the live coach and dubbing have separate supported language lists.</p><p class="field-hint">Translation uses Sarvam Translate and may require account access and credits. Your preference is remembered in this browser.</p></div><section id="how-it-works" class="product-section" aria-labelledby="howHeading">
+      <div class="section-heading">
+          <div><p class="section-kicker">How it works</p><h2 id="howHeading">A clear path from practice to insight</h2><p>Ten Sarvam products power scenario generation, live practice, multilingual review, and beta-model comparisons.</p></div>
+      </div>
+      <div class="model-grid">
+        <article class="model-card"><span class="model-icon">01</span><h3>Saaras v4</h3><p>Transcribes submitted call audio and identifies the language.</p></article>
+        <article class="model-card"><span class="model-icon">02</span><h3>Mayura + Translate</h3><p>Creates scenario language variants and normalizes transcripts.</p></article>
+        <article class="model-card"><span class="model-icon">03</span><h3>Sarvam 105B</h3><p>Explains warning signs and gives practice feedback.</p></article>
+        <article class="model-card"><span class="model-icon">04</span><h3>Prism</h3><p>Scores fictional warning signs and risk dimensions.</p></article>
+        <article class="model-card"><span class="model-icon">05</span><h3>Bulbul v4 Flash</h3><p>Speaks fictional scenarios in supported languages.</p></article>
+        <article class="model-card"><span class="model-icon">06</span><h3>Token Factory</h3><p>Optionally compares a second model’s review with 105B.</p></article>
+        <article class="model-card"><span class="model-icon">07</span><h3>Dictate</h3><p>Turns a short spoken learner reflection into clean text.</p></article>
+        <article class="model-card"><span class="model-icon">08</span><h3>Document AI</h3><p>Extracts text from a message screenshot or PDF.</p></article>
+        <article class="model-card"><span class="model-icon">09</span><h3>Voice Agents</h3><p>Hosts a live fictional fraud-awareness practice session.</p></article>
+        <article class="model-card"><span class="model-icon">10</span><h3>Content Studio</h3><p>Dubs built-in fictional clips for language practice.</p></article>
+      </div>
+      <div class="language-band"><strong>Audio analysis · 23 languages</strong><div class="language-pills"><span>Hindi</span><span>English</span><span>Bengali</span><span>Tamil</span><span>Telugu</span><span>Gujarati</span><span>Kannada</span><span>Malayalam</span><span>Marathi</span><span>Punjabi</span><span>Odia</span><span>+ 11 more</span></div></div>
+    </section></section><section class="dashboard-view" id="view-account" data-view="account" aria-labelledby="title-account" hidden><div class="module-heading"><div class="module-icon heading-icon" aria-hidden="true" data-translation-skip>◎</div><div><h2 id="title-account" tabindex="-1">My account</h2><p>Manage sign-in and keep your progress across visits.</p></div></div><div class="content-card account-home"><div class="module-icon account-avatar" aria-hidden="true">◎</div><h3 id="accountViewStatus">You are playing as a guest.</h3><p id="accountViewCopy">Create an account or sign in to save your training progress and unlock account achievements.</p><div class="actions"><button class="btn" id="accountViewSignup" type="button">Create account</button><button class="btn secondary" id="accountViewLogin" type="button">Log in</button><button class="btn secondary" id="accountViewLogout" type="button" hidden>Log out</button><a class="module-inline-link" href="#progress">View learning progress →</a></div></div></section>
+      <footer class="app-footer"><span class="footer-brand">FraudCall Gym</span><span>Practice prototype · Risk scores are assistive signals · Voice origin is unverified</span><a class="module-inline-link" href="#language-settings">Language settings</a></footer>
     </div>
-
-    <footer class="app-footer">
-      <span class="footer-brand">FraudCall Gym</span>
-      <span>Practice prototype · Risk scores are assistive signals · Voice origin is unverified</span>
-      <nav class="footer-links" aria-label="Footer navigation"><a href="#how-it-works">How it works</a><a href="#practice">Practice</a><a href="#analyze">Analyze audio</a></nav>
-    </footer>
+  </div>
   </main>
 
   <dialog id="accountDialog" class="account-dialog" aria-labelledby="accountDialogHeading">
@@ -1103,7 +1166,7 @@
       if (root.nodeType === Node.ELEMENT_NODE) elements.push(root);
       if (root.querySelectorAll) elements.push(...root.querySelectorAll("*"));
       for (const element of elements) {
-        if (element.matches("script,style,svg,canvas,[data-translation-skip]")) continue;
+        if (element.closest("script,style,svg,canvas,[data-translation-skip]")) continue;
         for (const attribute of ["placeholder", "title", "aria-label"]) {
           if (element.hasAttribute(attribute)) accept(getTranslationMeta(element, attribute));
         }
@@ -1393,6 +1456,23 @@
       document.getElementById("gameLevel").textContent = `${names[level]} · Level ${level + 1}`;
       document.getElementById("xpLabel").textContent = `${gameProgress.points - floor} / ${next - floor} XP`;
       document.getElementById("xpFill").style.width = `${progress}%`;
+      document.getElementById("overviewPoints").textContent = String(gameProgress.points || 0);
+      document.getElementById("overviewStreak").textContent = String(gameProgress.streak || 0);
+      document.getElementById("overviewLevel").textContent = String(level + 1);
+      const badgeGrid = document.getElementById("dashboardAchievementGrid");
+      badgeGrid.replaceChildren(...achievementDefinitions.map(badge => {
+        const current = Number(gameProgress[badge.key]) || 0;
+        const earned = current >= badge.target;
+        const card = document.createElement("article");
+        card.className = "dashboard-badge" + (earned ? " earned" : "");
+        const icon = document.createElement("span"); icon.textContent = badge.icon; icon.setAttribute("aria-hidden", "true");
+        const title = document.createElement("strong"); title.textContent = badge.title;
+        const detail = document.createElement("p"); detail.textContent = badge.detail;
+        const meter = document.createElement("progress"); meter.max = badge.target; meter.value = Math.min(current, badge.target); meter.setAttribute("aria-label", badge.title);
+        const status = document.createElement("small"); status.textContent = earned ? "Unlocked" : current + " / " + badge.target;
+        card.append(icon, title, detail, meter, status);
+        return card;
+      }));
       completedRounds = gameProgress.rounds_completed || 0;
       updateProgress();
     }
@@ -1466,8 +1546,13 @@
       document.getElementById("signupButton").hidden = signedIn;
       document.getElementById("logoutButton").hidden = !signedIn;
       document.getElementById("showAchievements").hidden = !signedIn;
+      document.getElementById("accountViewStatus").textContent = signedIn ? "You are signed in." : "You are playing as a guest.";
+      document.getElementById("accountViewCopy").textContent = signedIn ? "Your account saves points, streaks and completed challenges." : "Create an account or sign in to save your training progress and unlock account achievements.";
+      document.getElementById("accountViewSignup").hidden = signedIn;
+      document.getElementById("accountViewLogin").hidden = signedIn;
+      document.getElementById("accountViewLogout").hidden = !signedIn;
       document.getElementById("saveNote").textContent = signedIn
-        ? `Progress saved to ${activeUser.email}. Correct answers earn points; streak bonuses grow with each correct challenge.`
+        ? "Progress saved to your account. Correct answers earn points; streak bonuses grow with each correct challenge."
         : "Playing as a guest. Sign in to save your points and streak to an account.";
     }
     async function awardGame(payload, guestCorrect, guestBasePoints) {
@@ -1792,48 +1877,84 @@
       }
     });
 
-    const modeStatus = document.getElementById("modeStatus");
-    const taskPanels = document.getElementById("taskPanels");
-    const labGrid = document.querySelector(".lab-grid");
-    const modeHelp = {
-      practice: "Step 1 of 3: choose a fictional call, then listen and answer when you’re ready.",
-      check: "Choose either a short WAV call recording or a message screenshot/PDF to review.",
-      lab: "Choose a fictional scenario and compare how Sarvam reviews its language version."
-    };
-    function setMode(mode, options = {}) {
-      if (!modeHelp[mode]) return;
-      document.querySelectorAll("[data-mode-choice]").forEach(button => {
-        button.setAttribute("aria-pressed", String(button.dataset.modeChoice === mode));
+    const dashboardViews = [...document.querySelectorAll("[data-view]")];
+    const dashboardLinks = [...document.querySelectorAll("[data-module-link]")];
+    const dashboardMenu = document.getElementById("dashboardMenu");
+    const dashboardSidebar = document.getElementById("dashboardSidebar");
+    const dashboardCloseMenu = document.getElementById("closeDashboardMenu");
+    const activeVoiceNotice = document.getElementById("activeVoiceNotice");
+    const voiceStopControls = [["stopVoiceAgent", "voice-coach"], ["stopSafeResponse", "safe-response"], ["stopReflection", "practice-lab"]];
+    let activeDashboardRoute = null;
+    let activeVoiceStop = null;
+    function updateActiveVoiceNotice() {
+      const active = voiceStopControls.find(([id]) => !document.getElementById(id).disabled);
+      activeVoiceStop = active?.[0] || null;
+      activeVoiceNotice.hidden = !active;
+      if (active) document.getElementById("activeVoiceLink").href = "#" + active[1];
+    }
+    document.getElementById("activeVoiceStop").addEventListener("click", () => {
+      if (activeVoiceStop) document.getElementById(activeVoiceStop).click();
+    });
+    const voiceStateObserver = new MutationObserver(updateActiveVoiceNotice);
+    voiceStopControls.forEach(([id]) => voiceStateObserver.observe(document.getElementById(id), { attributes: true, attributeFilter: ["disabled"] }));
+    updateActiveVoiceNotice();
+    const dashboardAliases = { gameZone: "arena", practice: "practice-lab", analyze: "audio-analysis", analysisHeading: "audio-analysis", analysisLanguage: "audio-analysis", stressLab: "beta-lab", messageScan: "message-scanner", "how-it-works": "language-settings" };
+    function renderDashboardRoute(focusHeading = false) {
+      const hash = location.hash.slice(1);
+      const requested = dashboardAliases[hash] || hash;
+      const route = dashboardViews.some(view => view.dataset.view === requested) ? requested : "overview";
+      if (activeDashboardRoute && activeDashboardRoute !== route) {
+        document.querySelector('[data-view="' + activeDashboardRoute + '"]')?.querySelectorAll("audio").forEach(audio => audio.pause());
+      }
+      activeDashboardRoute = route;
+      dashboardViews.forEach(view => { view.hidden = view.dataset.view !== route; });
+      dashboardLinks.forEach(link => {
+        if (link.dataset.moduleLink === route) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
       });
-      document.querySelectorAll("[data-mode-panel]").forEach(panel => { panel.hidden = false; });
-      taskPanels.hidden = false;
-      labGrid.hidden = false;
-      modeStatus.textContent = modeHelp[mode];
-      if (options.scrollTo) {
-        requestAnimationFrame(() => options.scrollTo.scrollIntoView({ behavior: "smooth", block: "start" }));
-      } else if (options.scroll) {
-        const destination = document.querySelector(mode === "practice" ? "#practice" : mode === "check" ? "#analyze" : "#stressLab");
-        destination.scrollIntoView({ behavior: "smooth", block: "start" });
+      dashboardSidebar.classList.remove("is-open");
+      dashboardMenu.setAttribute("aria-expanded", "false");
+      if (focusHeading) {
+        const heading = document.getElementById("title-" + route);
+        heading?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: "instant" });
       }
     }
-    document.querySelectorAll("[data-mode-choice]").forEach(button => {
-      button.addEventListener("click", () => setMode(button.dataset.modeChoice, { scroll: true }));
+    dashboardMenu.addEventListener("click", () => {
+      const open = dashboardSidebar.classList.toggle("is-open");
+      dashboardMenu.setAttribute("aria-expanded", String(open));
+      if (open) dashboardCloseMenu.focus();
     });
-    document.querySelectorAll("a[href^='#']").forEach(link => {
-      link.addEventListener("click", event => {
-        const target = document.querySelector(link.getAttribute("href"));
-        if (!target) return;
-        const panel = target.closest("[data-mode-panel]") || (target.matches("[data-mode-panel]") ? target : null);
-        if (!panel) return;
-        event.preventDefault();
-        const mode = panel.dataset.modePanel.split(/\s+/)[0];
-        setMode(mode, { scrollTo: target });
-        if (target.closest("details") && !target.closest("details").open) target.closest("details").open = true;
-        history.replaceState(null, "", link.getAttribute("href"));
-      });
+    dashboardCloseMenu.addEventListener("click", () => {
+      dashboardSidebar.classList.remove("is-open");
+      dashboardMenu.setAttribute("aria-expanded", "false");
+      dashboardMenu.focus();
     });
-    setMode("practice");
-
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && dashboardSidebar.classList.contains("is-open")) {
+        dashboardSidebar.classList.remove("is-open");
+        dashboardMenu.setAttribute("aria-expanded", "false");
+        dashboardMenu.focus();
+      }
+    });
+    document.addEventListener("click", event => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link) return;
+      if (link.hash === location.hash) renderDashboardRoute(true);
+    });
+    window.addEventListener("hashchange", () => renderDashboardRoute(true));
+    renderDashboardRoute();
+    const dashboardLanguage = document.getElementById("dashboardLanguage");
+    dashboardLanguage.value = siteLanguage.value;
+    dashboardLanguage.addEventListener("change", () => {
+      siteLanguage.value = dashboardLanguage.value;
+      siteLanguage.dispatchEvent(new Event("change"));
+    });
+    siteLanguage.addEventListener("change", () => { dashboardLanguage.value = siteLanguage.value; });
+    [["accountViewSignup", "signupButton"], ["accountViewLogin", "loginButton"], ["accountViewLogout", "logoutButton"]].forEach(([id, original]) => {
+      document.getElementById(id).addEventListener("click", () => document.getElementById(original).click());
+    });
+    
     for (const [id, item] of Object.entries(scenarios)) {
       const option = document.createElement("option");
       option.value = id;
@@ -1890,11 +2011,25 @@
     const uploadStatus = document.getElementById("uploadStatus");
     const analysisResult = document.getElementById("analysisResult");
     let selectedAnalysisFile = null;
+    let analysisFileReady = false;
+    let analysisInProgress = false;
+    const analysisConsent = document.getElementById("analysisConsent");
+    function updateAnalysisReady() { analyzeButton.disabled = !analysisFileReady || !analysisConsent.checked || analysisInProgress; }
+    analysisConsent.addEventListener("change", updateAnalysisReady);
+    function clearReviewDashboards() {
+      document.getElementById("confidenceDashboardResult").replaceChildren();
+      document.getElementById("transcriptDashboardResult").replaceChildren();
+      document.getElementById("confidenceEmpty").hidden = false;
+      document.getElementById("transcriptEmpty").hidden = false;
+    }
     const analysisCertainty = document.getElementById("analysisCertainty");
     document.querySelectorAll('input[name="userRisk"]').forEach(input => input.addEventListener("change", () => { analysisCertainty.disabled = false; }));
     analysisFile.addEventListener("change", async () => {
       selectedAnalysisFile = analysisFile.files && analysisFile.files[0];
-      analyzeButton.disabled = true;
+      analysisFileReady = false;
+      analysisConsent.checked = false;
+      updateAnalysisReady();
+      clearReviewDashboards();
       analysisResult.classList.remove("show");
       document.querySelectorAll('input[name="userRisk"]').forEach(input => { input.checked = false; });
       analysisCertainty.value = "guess";
@@ -1905,21 +2040,25 @@
         selectedAnalysisFile = null;
         return;
       }
+      const probedFile = selectedAnalysisFile;
       const probe = new Audio();
-      const probeUrl = URL.createObjectURL(selectedAnalysisFile);
+      const probeUrl = URL.createObjectURL(probedFile);
       probe.preload = "metadata";
       probe.onloadedmetadata = () => {
         URL.revokeObjectURL(probeUrl);
+        if (selectedAnalysisFile !== probedFile) return;
         if (!Number.isFinite(probe.duration) || probe.duration > 30) {
           uploadStatus.textContent = "This clip is longer than 30 seconds or its duration could not be read. Choose a short WAV.";
           selectedAnalysisFile = null;
           return;
         }
         uploadStatus.textContent = `${selectedAnalysisFile.name} · ${probe.duration.toFixed(1)} seconds · ready to analyze`;
-        analyzeButton.disabled = false;
+        analysisFileReady = true;
+        updateAnalysisReady();
       };
       probe.onerror = () => {
         URL.revokeObjectURL(probeUrl);
+        if (selectedAnalysisFile !== probedFile) return;
         uploadStatus.textContent = "The WAV duration could not be read. Choose another standard WAV file.";
         selectedAnalysisFile = null;
       };
@@ -1989,7 +2128,7 @@
       const modelLabel = modelRisk === "fraud" ? "Potential fraud signs" : "No clear fraud indicators";
       let comparison;
       if (!impression) {
-        comparison = "You skipped the first impression. That’s okay—use the transcript moments below to explore what stood out.";
+        comparison = "You skipped the first impression. That’s okay—use the transcript review to explore what stood out.";
       } else if (impression === "unsure") {
         comparison = "You chose not to make a quick call. Compare the transcript moments and explanation, then verify through an official source if needed.";
       } else {
@@ -2003,7 +2142,11 @@
       return `<section class="confidence-result" aria-labelledby="confidenceReviewHeading"><h4 id="confidenceReviewHeading">Your impression and the review</h4><div class="confidence-pair"><div class="confidence-cell"><span>Your first impression</span><strong>${escapeHtml(userLabel)}</strong><small>${escapeHtml(sureLabel)}</small></div><div class="confidence-cell"><span>Model review</span><strong>${escapeHtml(modelLabel)}</strong><small>Based on the transcript words</small></div></div><p class="confidence-explanation">${escapeHtml(comparison)}</p></section>`;
     }
     analyzeButton.addEventListener("click", async () => {
-      if (!selectedAnalysisFile) return;
+      if (!selectedAnalysisFile || !analysisFileReady || !analysisConsent.checked || analysisInProgress) return;
+      analysisInProgress = true;
+      analysisFile.disabled = true;
+      analysisConsent.disabled = true;
+      clearReviewDashboards();
       const learnerImpression = document.querySelector('input[name="userRisk"]:checked')?.value || null;
       const learnerCertainty = analysisCertainty.value;
       analyzeButton.disabled = true;
@@ -2024,21 +2167,34 @@
           if (!response.ok) throw new Error(data.error || "Audio analysis failed.");
           const probs = Object.entries(data.probabilities || {}).map(([key, value]) => `<li>${key === "fraud" ? "Potential fraud call" : "No clear fraud indicators"}: ${Math.round(Number(value) * 100)}%</li>`).join("");
           analysisResult.innerHTML = `<div class="result-top"><span class="result-mark">!</span><div><h3>Call assessment: ${data.risk === "fraud" ? "Potential fraud call" : "No clear fraud indicators"}</h3><p>Prism probabilities</p></div></div><strong>Detected language:</strong> ${escapeHtml(data.detected_language || "Unknown")}${renderConfidenceComparison(learnerImpression, learnerCertainty, data.risk)}<section class="transcript-review" aria-labelledby="transcriptReviewHeading"><div class="transcript-review-head"><div><h4 id="transcriptReviewHeading">Transcript moments</h4><p>Read in order and tap any line that made you pause.</p></div><span class="number-tag">Your notes</span></div><div id="transcriptMoments" class="timeline-list" role="group" aria-label="Transcript lines to review"></div><div id="timelineSummary" class="timeline-summary" role="status" aria-live="polite"></div></section><p><strong>Risk probabilities</strong></p><ul class="result-list">${probs}</ul><p><strong>Why it may be suspicious</strong></p><p data-translation-source="${escapeHtml(analysisUiLanguage)}">${escapeHtml(data.explanation)}</p><p class="subtle">Voice origin: unverified. This analysis does not determine whether the speaker is human or AI.</p>`;
+          if (data.speech_audio_url) analysisResult.insertAdjacentHTML("beforeend", `<audio controls src="${escapeHtml(data.speech_audio_url)}" aria-label="Spoken analysis result"></audio>`);
+          if (data.voice_note) analysisResult.insertAdjacentHTML("beforeend", `<p class="subtle">${escapeHtml(data.voice_note)}</p>`);
+          const confidencePanel = analysisResult.querySelector(".confidence-result");
+          const transcriptPanel = analysisResult.querySelector(".transcript-review");
+          document.getElementById("confidenceDashboardResult").replaceChildren(confidencePanel);
+          document.getElementById("transcriptDashboardResult").replaceChildren(transcriptPanel);
+          document.getElementById("confidenceEmpty").hidden = true;
+          document.getElementById("transcriptEmpty").hidden = true;
           renderTranscriptReview(data.transcript, data.detected_language || "en-IN");
-          if (data.speech_audio_url) analysisResult.innerHTML += `<audio controls src="${escapeHtml(data.speech_audio_url)}" aria-label="Spoken analysis result"></audio>`;
-          if (data.voice_note) analysisResult.innerHTML += `<p class="subtle">${escapeHtml(data.voice_note)}</p>`;
+          analysisResult.insertAdjacentHTML("beforeend", '<div class="actions"><a class="btn secondary" href="#confidence">Compare my confidence</a><a class="btn" href="#transcript">Review transcript</a></div>');
           analysisResult.classList.add("show");
           uploadStatus.textContent = "Analysis complete. Treat this as an assistive signal and review the transcript.";
         } catch (error) {
           uploadStatus.textContent = error.message;
         } finally {
-          analyzeButton.disabled = false;
+          analysisInProgress = false;
+          analysisFile.disabled = false;
+          analysisConsent.disabled = false;
+          updateAnalysisReady();
           analyzeButton.textContent = "Analyze audio";
         }
       };
       reader.onerror = () => {
         uploadStatus.textContent = "Could not read this file. Please choose the WAV again.";
-        analyzeButton.disabled = false;
+        analysisInProgress = false;
+        analysisFile.disabled = false;
+        analysisConsent.disabled = false;
+        updateAnalysisReady();
         analyzeButton.textContent = "Analyze audio";
       };
       reader.readAsDataURL(selectedAnalysisFile);

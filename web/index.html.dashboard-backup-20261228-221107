@@ -1,0 +1,2539 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d3b">
+  <title>FraudCall Gym — Practice Lab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17313b;
+      --muted: #60727a;
+      --line: #d9e4e5;
+      --paper: #f3f8f7;
+      --white: #fff;
+      --teal: #087f78;
+      --teal-dark: #06655f;
+      --mint: #e7f7f3;
+      --navy: #102d3b;
+      --amber: #fff6df;
+      --amber-line: #eddbab;
+      --green: #126847;
+      --shadow: 0 12px 34px #1839430c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, select, textarea, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #72cfc2; outline-offset: 3px; }
+    .shell { width: min(1120px, 100%); margin: 0 auto; padding: 28px 20px 60px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark { width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, #12a18e, #07645e); font-size: 26px; box-shadow: 0 7px 16px #087f7830; }
+    h1 { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.1; margin: 0; letter-spacing: -.035em; }
+    .brand p { color: var(--muted); margin: 4px 0 0; font-size: .94rem; }
+    .session { border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 14px; min-width: 150px; }
+    .session strong { display: block; font-size: .93rem; }
+    .session span { color: var(--muted); font-size: .84rem; }
+    .hero { color: white; background: radial-gradient(circle at 89% 20%, #1c8c83 0, transparent 25%), linear-gradient(125deg, #102d3b, #164653); border-radius: 24px; padding: clamp(22px, 4vw, 34px); margin-bottom: 17px; overflow: hidden; position: relative; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .76rem; font-weight: 800; color: #a9e7db; margin: 0 0 7px; }
+    .hero h2 { font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.2; margin: 0 0 7px; }
+    .hero p { margin: 0; color: #d1e5e5; max-width: 680px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+    .step { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 11px 14px; display: flex; gap: 10px; align-items: center; color: var(--muted); font-weight: 700; font-size: .92rem; }
+    .step-num { width: 27px; height: 27px; flex: 0 0 27px; border-radius: 50%; display: grid; place-items: center; background: var(--mint); color: var(--teal-dark); font-size: .85rem; }
+    .step.current { border-color: #8ccfc5; box-shadow: 0 0 0 2px #d7f2ed; color: var(--ink); }
+    .notice { display: flex; gap: 11px; align-items: flex-start; border: 1px solid var(--amber-line); border-radius: 15px; background: var(--amber); padding: 13px 16px; margin: 0 0 16px; color: #604b18; }
+    .voice-transcript { max-height: 220px; overflow-y: auto; margin-top: 12px; padding: 0 12px; border-left: 3px solid #8ccfc5; }
+    .voice-transcript:empty { display: none; }
+    .voice-transcript p { margin: 9px 0; }
+    .notice-icon { font-size: 1.2rem; line-height: 1.4; }
+    .notice p { margin: 0; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 16px; align-items: start; }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: clamp(17px, 3vw, 24px); box-shadow: var(--shadow); }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 17px; }
+    .card h3 { margin: 0; font-size: 1.15rem; letter-spacing: -.015em; }
+    .card-head p { margin: 3px 0 0; color: var(--muted); font-size: .9rem; }
+    .number-tag { color: var(--teal-dark); background: var(--mint); border-radius: 999px; padding: 5px 10px; font-weight: 800; font-size: .8rem; white-space: nowrap; }
+    label { display: block; color: var(--ink); font-weight: 750; margin: 0 0 7px; }
+    select, textarea, input[type=file] { width: 100%; border: 1px solid #bdcbcd; border-radius: 12px; background: #fff; color: var(--ink); padding: 12px 13px; }
+    select { margin: 0 0 14px; }
+    textarea { min-height: 142px; resize: vertical; }
+    .field-hint { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
+    .scenario-summary { border: 1px solid #cee7e2; border-radius: 16px; background: linear-gradient(135deg, #f2fbf9, #e5f6f2); padding: 15px; margin-top: 1px; }
+    .scenario-title { display: flex; gap: 10px; align-items: center; font-weight: 800; font-size: 1rem; }
+    .scenario-icon { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 11px; background: #d5f0e9; color: var(--teal-dark); font-size: 1.12rem; }
+    .scenario-summary p { margin: 9px 0 0; color: #4c6568; font-size: .92rem; }
+    .audio-panel { border: 1px solid var(--line); border-radius: 15px; padding: 14px; margin-top: 14px; }
+    .audio-top { display: flex; align-items: center; gap: 12px; }
+    .audio-icon { width: 42px; height: 42px; border-radius: 50%; background: var(--teal); color: white; display: grid; place-items: center; flex: 0 0 42px; }
+    .audio-top strong { display: block; }
+    .audio-status { color: var(--muted); font-size: .86rem; margin: 2px 0 0; }
+    audio { width: 100%; margin-top: 12px; }
+    .btn { border: 0; border-radius: 12px; padding: 12px 16px; background: var(--teal); color: white; font-weight: 800; box-shadow: 0 5px 12px #087f7820; transition: transform .12s ease, background .12s ease; }
+    .btn:hover { background: var(--teal-dark); transform: translateY(-1px); }
+    .btn:disabled { opacity: .65; cursor: wait; transform: none; }
+    .btn.secondary { box-shadow: none; background: #fff; color: var(--ink); border: 1px solid #bdcbcd; }
+    .btn.secondary:hover { background: #f3f8f7; }
+    .btn.small { padding: 9px 12px; font-size: .89rem; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 14px; }
+    .full { width: 100%; }
+    .hint-button { border: 0; background: transparent; color: var(--teal-dark); padding: 7px 0; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+    .hint-box { border-left: 3px solid #7bc6b9; background: #f0f9f6; color: #3e5b5c; padding: 11px 13px; border-radius: 0 10px 10px 0; margin: 8px 0 12px; font-size: .91rem; }
+    .result { margin-top: 16px; display: none; }
+    .result.show { display: block; }
+    .result-top { display: flex; gap: 12px; align-items: center; margin-bottom: 11px; }
+    .result-mark { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; background: var(--mint); color: var(--green); display: grid; place-items: center; font-size: 1.2rem; font-weight: 900; }
+    .result h3 { margin: 0; font-size: 1.15rem; }
+    .result p { margin: 2px 0 0; color: var(--muted); }
+    .result-list { margin: 8px 0 0; padding-left: 22px; }
+    .result-list li { margin: 4px 0; }
+    .missed-head { color: #7a5813; font-weight: 800; margin-top: 12px !important; }
+    .success { color: var(--green) !important; }
+    .empty { color: #7a5813 !important; }
+    .subtle { color: var(--muted); font-size: .86rem; }
+    details { margin-top: 14px; border-top: 1px solid #e7eeee; padding-top: 12px; }
+    summary { color: var(--teal-dark); cursor: pointer; font-weight: 750; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f7f7; border-radius: 10px; padding: 12px; font: inherit; font-size: .9rem; }
+    .toast { min-height: 1.35em; color: var(--muted); font-size: .88rem; margin: 9px 0 0; }
+    .footer { text-align: center; color: var(--muted); font-size: .83rem; margin: 20px 0 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .announcement { width:100%; text-align:center; background:#f3f3fb; color:#34435c; border-top:4px solid #b8e1e2; padding:9px 14px; font-size:.88rem; }
+    .announcement a { color:#334c8c; font-weight:750; margin-left:8px; text-decoration:underline; text-underline-offset:3px; }
+    .shell { padding-top:0; }
+    .topbar { min-height:78px; margin:0 -20px 22px; padding:12px 20px; border-bottom:1px solid #e8ebef; background:rgba(255,255,255,.84); }
+    .brand-mark { border-radius:13px; background:#1d263b; box-shadow:none; }
+    .navlinks { display:flex; align-items:center; gap:clamp(14px,2.5vw,32px); }
+    .navlinks a { color:#303c52; text-decoration:none; font-size:.94rem; }
+    .navlinks a:hover { color:#087f78; }
+    .hero { min-height:440px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#172036; padding:56px 22px 46px; margin-bottom:18px; border-radius:22px; background:radial-gradient(ellipse at 50% 80%, #fae9df 0%, #f7f2f0 32%, transparent 72%), radial-gradient(ellipse at 50% 0%, #e8edff 0%, #f3f4fb 62%, #f7f8fb 100%); }
+    .hero .eyebrow { color:#536aa7; font-size:.82rem; letter-spacing:.025em; text-transform:none; margin-bottom:20px; }
+    .hero h2 { font-family:Georgia,"Times New Roman",serif; font-weight:500; font-size:clamp(2.5rem,7vw,5.6rem); line-height:1.02; letter-spacing:-.055em; max-width:1000px; margin:0 auto 18px; }
+    .hero p:not(.eyebrow) { color:#45566a; font-size:clamp(1.04rem,2vw,1.35rem); line-height:1.65; max-width:690px; }
+    .hero-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:11px; margin-top:22px; }
+    .hero-actions a { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 23px; border-radius:999px; text-decoration:none; font-weight:750; }
+    .hero-primary { background:#252c43; color:#fff; box-shadow:0 8px 18px #252c4324; }
+    .hero-secondary { color:#28364c; background:#fff; border:1px solid #e1e4e9; box-shadow:0 3px 8px #22334a0b; }
+    .hero-visual { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:28px; color:#626eb2; }
+    .hero-visual .orb { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:#eee9ff; font-size:1.2rem; }
+    .hero-wave { width:min(320px,42vw); height:42px; }
+    .hero-wave path { fill:none; stroke:#8e8ac9; stroke-width:4; stroke-linecap:round; }
+    .hero-wave path:last-child { stroke:#ef9b54; }
+    .steps { scroll-margin-top:20px; }
+    #practice, #analyze { scroll-margin-top:18px; }
+    @media (max-width:760px) { .topbar { margin-left:-13px; margin-right:-13px; padding-left:13px; padding-right:13px; } .navlinks { display:none; } .hero { min-height:390px; padding:44px 16px; } }    .product-section { margin: 22px 0; scroll-margin-top: 18px; }
+    .section-heading { margin: 0 0 14px; display:flex; justify-content:space-between; align-items:end; gap:18px; }
+    .section-heading h2 { margin:0; font-family:Georgia,"Times New Roman",serif; font-weight:500; font-size:clamp(1.7rem,3vw,2.5rem); letter-spacing:-.035em; color:#18233b; }
+    .section-heading p { margin:5px 0 0; color:var(--muted); max-width:660px; }
+    .section-kicker { color:#566ca4; font-weight:800; letter-spacing:.09em; text-transform:uppercase; font-size:.75rem; margin:0 0 5px; }
+    .model-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+    .model-card { min-height:154px; border:1px solid #e2e6ec; border-radius:17px; background:linear-gradient(160deg,#fff,#f7f8fc); padding:15px; box-shadow:0 5px 16px #17233d08; }
+    .model-icon { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; background:#eceeff; color:#5768a2; font-weight:850; }
+    .model-card h3 { font-size:1rem; margin:10px 0 4px; }
+    .model-card p { color:var(--muted); font-size:.84rem; margin:0; line-height:1.45; }
+    .language-band { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; background:#eef7f7; border:1px solid #dcecec; border-radius:16px; padding:15px 18px; margin-top:12px; }
+    .language-band strong { color:#263f49; }
+    .language-pills { display:flex; flex-wrap:wrap; gap:6px; }
+    .language-pills span { border:1px solid #d5e6e5; background:#fff; color:#3c5b63; border-radius:999px; padding:4px 9px; font-size:.77rem; font-weight:700; }
+    .content-card { border:1px solid var(--line); background:#fff; border-radius:20px; padding:clamp(17px,3vw,24px); box-shadow:var(--shadow); }
+    .analysis-layout { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .analysis-layout > div { min-width:0; }
+    .analysis-result { margin-top:17px; }
+    .app-footer { margin-top:26px; padding:22px 4px 0; border-top:1px solid #dfe7e7; display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; justify-content:space-between; color:var(--muted); font-size:.86rem; }
+    .footer-brand { color:#263b4a; font-weight:850; }
+    .footer-links { display:flex; gap:16px; flex-wrap:wrap; }
+    .footer-links a { color:#4a5d6b; text-decoration:none; }
+    .footer-links a:hover { text-decoration:underline; }
+    .notice { box-shadow:0 4px 13px #473a1608; }
+    .card { box-shadow:0 8px 25px #17233d08; }
+    .btn { min-height:44px; }
+    @media (max-width: 900px) { .model-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width: 760px) { .model-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .analysis-layout { grid-template-columns:1fr; } .section-heading { align-items:start; flex-direction:column; gap:6px; } }
+    @media (max-width: 450px) { .model-grid { grid-template-columns:1fr; } .model-card { min-height:auto; } .language-band { align-items:flex-start; flex-direction:column; } .steps { grid-template-columns:1fr; } .step { min-height:42px; } }    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .shell { padding: 18px 13px 42px; } }
+    @media (max-width: 540px) { .topbar { align-items: flex-start; flex-direction: column; } .session { width: 100%; } .steps { gap: 6px; } .step { padding: 9px 8px; font-size: .77rem; gap: 6px; } .step-num { width: 23px; height: 23px; flex-basis: 23px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+      /* Full-viewport layout: content uses the available browser width. */
+    .shell { width:100%; max-width:none; margin:0; padding:0 clamp(16px,4vw,72px) 60px; }
+    .announcement { width:calc(100% + 2 * clamp(16px,4vw,72px)); margin-left:calc(-1 * clamp(16px,4vw,72px)); margin-right:calc(-1 * clamp(16px,4vw,72px)); }
+    .topbar { width:calc(100% + 2 * clamp(16px,4vw,72px)); margin-left:calc(-1 * clamp(16px,4vw,72px)); margin-right:calc(-1 * clamp(16px,4vw,72px)); padding-left:clamp(16px,4vw,72px); padding-right:clamp(16px,4vw,72px); }
+    .hero, .steps, .notice, .product-section, #analyze, .grid, .app-footer { width:100%; }
+    @media (max-width:760px) {
+      .shell { width:100%; padding:0 14px 40px; }
+      .announcement { width:calc(100% + 28px); margin-left:-14px; margin-right:-14px; }
+      .topbar { width:calc(100% + 28px); margin-left:-14px; margin-right:-14px; padding-left:14px; padding-right:14px; }
+    }
+
+    /* Cyber safety theme */
+    :root {
+      color-scheme: dark;
+      --ink: #e7f2f5;
+      --muted: #98adb9;
+      --line: #274051;
+      --paper: #08131f;
+      --white: #101f2d;
+      --teal: #20c8b6;
+      --teal-dark: #0fa594;
+      --mint: #123b3c;
+      --navy: #08131f;
+      --amber: #342d20;
+      --amber-line: #65502b;
+      --green: #5de0ad;
+      --shadow: 0 18px 52px #020a1280;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 8% 4%, #0b746a2c, transparent 33rem),
+        radial-gradient(ellipse at 92% 14%, #5362aa24, transparent 34rem),
+        #08131f;
+    }
+    body::before, body::after { content: ""; position: fixed; pointer-events: none; z-index: 0; }
+    body::before {
+      inset: 0;
+      opacity: .24;
+      background-image: linear-gradient(#8ddbd80b 1px, transparent 1px), linear-gradient(90deg, #8ddbd80b 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
+      animation: grid-drift 34s linear infinite;
+    }
+    body::after {
+      width: 30rem; height: 30rem; right: -12rem; top: 28rem;
+      border-radius: 50%; background: #13c6b40d; filter: blur(24px);
+      animation: glow-drift 12s ease-in-out infinite alternate;
+    }
+    .shell { position: relative; z-index: 1; width: min(1480px, 100%); margin-inline: auto; padding-inline: clamp(16px, 4vw, 64px); }
+    .announcement {
+      color: #b6d6dd; background: #0d1b2add; border: 1px solid #1c3445;
+      border-top: 2px solid #20c8b6; border-radius: 0 0 14px 14px;
+      box-shadow: 0 10px 30px #020a1230;
+    }
+    .announcement a { color: #56e3d0; }
+    .topbar {
+      width: auto; margin: 0 0 24px; padding: 14px 0;
+      border-color: #223746; background: transparent; color: var(--ink);
+    }
+    .brand-mark { color: #07141e; background: linear-gradient(145deg, #45e3ce, #1aa695); box-shadow: 0 0 28px #20c8b62a; }
+    .brand h1 { color: #f1fbfc; }
+    .brand p, .navlinks a { color: #a9bdc7; }
+    .navlinks a { transition: color .2s ease; }
+    .navlinks a:hover, .footer-links a:hover { color: #53e0cf; }
+    .session { background: #0f202e; border-color: #284354; box-shadow: inset 0 1px #ffffff08; }
+    .session strong { color: #dff8f4; }
+    .session span { color: #91aab7; }
+    .site-language { display:grid; gap:4px; min-width:160px; }
+    .site-language label { margin:0; color:#a9bdc7; font-size:.72rem; font-weight:800; }
+    .site-language select { width:100%; margin:0; padding:8px 30px 8px 10px; border-color:#345462; color:#e7f6f6; background:#10212d; font-size:.84rem; }
+    .site-language-status { min-height:1em; margin:0; color:#72dccc; font-size:.68rem; }
+
+    .hero {
+      isolation: isolate; min-height: 420px; align-items: flex-start; text-align: left;
+      padding: clamp(30px, 6vw, 76px); border: 1px solid #2b5260; border-radius: 28px;
+      color: #f0fbfc; background:
+        radial-gradient(ellipse at 78% 42%, #145e6060 0, transparent 35%),
+        radial-gradient(ellipse at 100% 100%, #5756a12b 0, transparent 42%),
+        linear-gradient(118deg, #0c1c2a 0%, #102d3b 55%, #102637 100%);
+      box-shadow: 0 28px 80px #020a1266; overflow: hidden;
+      animation: hero-enter .75s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .hero::before {
+      content: ""; position: absolute; z-index: 0; inset: 0; pointer-events: none;
+      opacity: .28; background-image: linear-gradient(#8de0d208 1px, transparent 1px), linear-gradient(90deg, #8de0d208 1px, transparent 1px);
+      background-size: 34px 34px; mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 100%);
+      animation: grid-drift 26s linear infinite;
+    }
+    .hero::after {
+      content: ""; position: absolute; z-index: 0; width: 310px; height: 310px; right: 7%; top: 13%;
+      border-radius: 50%; border: 1px solid #63e2d329;
+      box-shadow: 0 0 0 26px #63e2d30b, 0 0 0 55px #63e2d308, inset 0 0 70px #15b9a80c;
+      animation: ring-breathe 7s ease-in-out infinite;
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .hero .eyebrow { color: #65e4d2; margin-bottom: 14px; letter-spacing: .11em; text-transform: uppercase; }
+    .hero h2 { max-width: 790px; margin: 0 0 16px; color: #f4fbfc; font-size: clamp(2.6rem, 6vw, 5.2rem); }
+    .hero p:not(.eyebrow) { max-width: 650px; color: #b9cdd5; }
+    .hero-actions { justify-content: flex-start; }
+    .hero-actions a { transition: transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+    .hero-actions a:hover { transform: translateY(-3px); }
+    .hero-primary { color: #06131d; background: linear-gradient(135deg, #56e8d5, #24c5b1); box-shadow: 0 10px 26px #20c8b632; }
+    .hero-primary:hover { box-shadow: 0 14px 32px #20c8b64c; }
+    .hero-secondary { color: #d8eaee; background: #122a38cc; border-color: #355262; }
+    .hero-secondary:hover { background: #183746; border-color: #55cfc3; }
+    .hero-visual { position: absolute; right: clamp(25px, 7vw, 100px); bottom: 30px; opacity: .82; }
+    .hero-visual .orb { color: #70ead8; background: #163947; border: 1px solid #3f777c; box-shadow: 0 0 26px #20c8b621; }
+    .hero-wave path { stroke: #59d8ce; }
+    .hero-wave path:last-child { stroke: #9e8ee9; }
+
+    .steps { gap: 12px; }
+    .step { min-height: 54px; color: #a3b8c2; background: #10202e; border-color: #263e4d; transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+    .step:hover { transform: translateY(-2px); border-color: #3c7a7c; }
+    .step.current { color: #e8f8f7; border-color: #24bdae; background: linear-gradient(115deg, #10353a, #102331); box-shadow: 0 0 0 2px #1cc3b31d; }
+    .step-num { color: #62e5d2; background: #164447; }
+    .notice { color: #f1d9a1; background: linear-gradient(120deg, #2d291f, #24251f); border-color: #5b4c2d; box-shadow: 0 10px 30px #020a1228; }
+    .product-section { animation: rise-in .7s .12s both; }
+    .section-heading h2 { color: #e8f4f7; }
+    .section-heading p { color: #9db2bd; }
+    .section-kicker { color: #62dbce; }
+    .model-card {
+      min-height: 160px; color: #e1eff2; border-color: #294251;
+      background: linear-gradient(145deg, #122432, #0e1c29);
+      box-shadow: 0 12px 28px #020a122b; transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+    .model-card:hover { transform: translateY(-5px); border-color: #31877f; box-shadow: 0 18px 38px #020a124d; }
+    .model-icon { color: #6ce7d4; background: #173c42; }
+    .model-card p { color: #a5b8c1; }
+    .language-band { color: #d7e9ec; background: #10232e; border-color: #294553; }
+    .language-band strong { color: #dff9f3; }
+    .language-pills span { color: #b3cbd2; background: #132a36; border-color: #304b57; }
+
+    .content-card, .card {
+      color: var(--ink); background: linear-gradient(150deg, #11212f, #0e1b28);
+      border-color: #294251; box-shadow: var(--shadow);
+    }
+    .content-card, .grid > .card { animation: rise-in .68s .16s both; transition: border-color .2s ease, box-shadow .2s ease; }
+    .content-card:hover, .grid > .card:hover { border-color: #315566; box-shadow: 0 20px 58px #020a126e; }
+    .card h3 { color: #e9f6f7; }
+    .card-head p, .field-hint, .subtle { color: #9aafbb; }
+    .number-tag { color: #63ead7; background: #153a3c; border: 1px solid #236260; }
+    label { color: #d9e9ed; }
+    select, textarea, input[type=file] {
+      color: #e1eff3; background: #0b1824; border-color: #2d4857;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    select:hover, textarea:hover, input[type=file]:hover { border-color: #3c7880; }
+    select:focus, textarea:focus, input[type=file]:focus { background: #0e1d2a; border-color: #36cabb; box-shadow: 0 0 0 3px #20c8b61c; }
+    select option { color: #e1eff3; background: #0b1824; }
+    input[type=file]::file-selector-button {
+      margin-right: 12px; border: 1px solid #3a5d69; border-radius: 9px; padding: 8px 11px;
+      color: #c9f8ef; background: #173742; font-weight: 700; cursor: pointer;
+    }
+    .scenario-summary { color: #e1f5f1; border-color: #27605c; background: linear-gradient(135deg, #12383a, #122834); }
+    .scenario-icon { color: #71e4d4; background: #1a4c4c; }
+    .scenario-summary p { color: #a9c4c8; }
+    .audio-panel { background: #0d1b28; border-color: #2a4352; transition: border-color .2s ease, transform .2s ease; }
+    .audio-panel:hover { border-color: #39747a; }
+    .audio-icon { color: #06151d; background: linear-gradient(145deg, #54e3d0, #15a999); box-shadow: 0 0 24px #20c8b626; }
+    .audio-status { color: #9db4be; }
+    audio { border-radius: 12px; }
+    .btn {
+      color: #06151d; background: linear-gradient(130deg, #49dec9, #19b9a8);
+      box-shadow: 0 8px 20px #10b3a72c; transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+    }
+    .btn:hover { color: #04131a; background: linear-gradient(130deg, #6cebd8, #24cbb8); transform: translateY(-2px); box-shadow: 0 12px 26px #10b3a744; }
+    .btn:active { transform: translateY(0) scale(.985); }
+    .btn:disabled { color: #7f959d; background: #243944; box-shadow: none; opacity: .82; }
+    .btn.secondary { color: #c8dce2; background: #132735; border-color: #345362; }
+    .btn.secondary:hover { color: #e7faf7; background: #193543; border-color: #4a9290; }
+    .hint-button { color: #59dccc; }
+    .hint-box { color: #c3dadd; border-left-color: #37c9b9; background: #102b33; }
+    .result { color: #dbecef; background: #112330; border-color: #345363; }
+    .result-mark { color: #71eac0; background: #164139; }
+    .result p { color: #a9bdc5; }
+    .missed-head { color: #f0cb78; }
+    .success { color: #78e6b7 !important; }
+    .empty { color: #f0cb78 !important; }
+    details { border-color: #253c4a; }
+    summary { color: #59dccc; transition: color .18s ease; }
+    summary:hover { color: #a2f4e8; }
+    pre { color: #d7e8ed; background: #09151f; border: 1px solid #223846; }
+    .toast { color: #8ca8b2; }
+    .voice-transcript { border-left-color: #29caba; }
+    .voice-transcript p { color: #c6d9df; }
+    .voice-transcript strong { color: #60e2cf; }
+    .app-footer { color: #8fa6b1; border-color: #263e4d; }
+    .footer-brand { color: #dff3f5; }
+    .footer-links a { color: #a8bdc6; transition: color .18s ease; }
+    .sr-only { color: inherit; }
+    button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
+      outline: 3px solid #5fe8d6; outline-offset: 3px;
+    }
+    @keyframes grid-drift { to { background-position: 42px 42px, 42px 42px; } }
+    @keyframes glow-drift { from { transform: translate3d(0, 0, 0) scale(.9); opacity: .6; } to { transform: translate3d(-3rem, -2rem, 0) scale(1.12); opacity: 1; } }
+    @keyframes ring-breathe { 0%, 100% { transform: scale(.96); opacity: .5; } 50% { transform: scale(1.04); opacity: .95; } }
+    @keyframes hero-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 900px) {
+      .shell { padding-inline: 22px; }
+      .topbar { width: auto; margin: 0 0 18px; padding-inline: 0; }
+      .grid { grid-template-columns: 1fr; }
+      #analyze .grid { grid-template-columns: 1fr 1fr !important; }
+      .hero { min-height: 390px; }
+      .hero::after { right: -5%; opacity: .65; }
+    }
+    @media (max-width: 680px) {
+      .shell { padding: 0 14px 34px; }
+      .announcement { width: calc(100% + 28px); margin-inline: -14px; font-size: .78rem; }
+      .topbar { width: calc(100% + 28px); margin-inline: -14px; padding: 12px 14px; flex-wrap: wrap; }
+      .navlinks { display: flex; width: 100%; overflow-x: auto; gap: 20px; padding: 5px 0; }
+      .navlinks a { flex: 0 0 auto; font-size: .86rem; }
+      .session { min-width: 0; padding: 8px 10px; }
+      .session span { font-size: .72rem; }
+      .site-language { width:100%; }
+      .hero { min-height: 430px; padding: 36px 20px 126px; border-radius: 22px; }
+      .hero h2 { font-size: clamp(2.3rem, 12vw, 4rem); }
+      .hero::after { width: 210px; height: 210px; right: -7%; top: 32%; }
+      .hero-visual { right: 18px; bottom: 22px; margin: 0; }
+      .hero-wave { width: min(230px, 52vw); }
+      .hero-actions { align-items: stretch; justify-content: flex-start; }
+      .hero-actions a { min-height: 44px; padding-inline: 16px; font-size: .9rem; }
+      .steps { grid-template-columns: 1fr; gap: 7px; }
+      .step { min-height: 44px; }
+      .grid, #analyze .grid { grid-template-columns: 1fr !important; }
+      .content-card, .card { border-radius: 17px; }
+      .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .model-card { min-height: 145px; padding: 13px; }
+      .section-heading { align-items: flex-start; }
+      .app-footer { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 400px) {
+      .model-grid { grid-template-columns: 1fr; }
+      .model-card { min-height: auto; }
+      .hero-actions a { width: 100%; }
+      .session { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+    .lab-grid { margin: 18px 0 24px; }
+    [hidden] { display: none !important; }
+    .task-picker { margin: 18px 0 20px; }
+    .task-picker h2 { margin: 0; font-size: 1.2rem; }
+    .task-picker > p { margin: 4px 0 13px; color: var(--muted); }
+    .task-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+    .task-option { display: flex; flex-direction: column; align-items: stretch; gap: 11px; width: 100%; min-height: 178px; padding: 17px; text-align: left; color: #e8f5f6; background: linear-gradient(145deg,#122432,#0e1c29); border: 1px solid #294251; border-radius: 17px; box-shadow: 0 12px 28px #020a122b; transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease; }
+    .task-option:hover { transform: translateY(-3px); border-color: #3b9d94; box-shadow: 0 16px 34px #020a124d; }
+    .task-option[aria-pressed="true"] { border-color: #31c9b8; background: linear-gradient(135deg,#123b3b,#112838); box-shadow: 0 0 0 2px #20c8b628, 0 16px 34px #020a124d; }
+    .task-icon { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: #173c42; color: #6ce7d4; font-size: 1.15rem; }
+    .task-option strong, .task-option small { display: block; }
+    .task-option small { margin-top: 3px; color: #a5b8c1; font-size: .82rem; line-height: 1.4; }
+    .path-top { display:flex; align-items:center; justify-content:space-between; }
+    .path-tag { padding:4px 8px; border:1px solid #2b515c; border-radius:999px; color:#9bb8c1; font-size:.68rem; font-weight:850; letter-spacing:.07em; text-transform:uppercase; }
+    .path-action { display:block; margin-top:auto; padding-top:4px; color:#56e3d0; font-size:.88rem; font-weight:800; }
+    .task-option[aria-pressed="true"] .path-action { color:#80f0df; }
+    .task-option[aria-pressed="true"] .path-tag { color:#70ead8; border-color:#2d817b; background:#123d3d; }
+    #modeStatus { min-height: 1.4em; margin: 10px 2px 0; color: var(--muted); font-size: .88rem; }
+    [data-mode-panel] { scroll-margin-top: 18px; }
+    .result.show { animation: reveal-result .22s ease-out both; }
+    .more-tools-heading { margin: 22px 0 4px; padding-top: 18px; border-top: 1px solid #263d4b; }
+    .more-tools-heading h4 { margin: 0; color: #e5f3f5; font-size: 1rem; }
+    .more-tools-heading p { margin: 3px 0 0; color: #9aafbb; font-size: .86rem; }
+    .task-panel { animation: reveal-result .2s ease-out both; }
+    @keyframes reveal-result { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .lab-options { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .check-row { display:flex; align-items:flex-start; gap:9px; margin:12px 0; color:#b4c9d0; font-size:.88rem; }
+    .check-row input { flex:0 0 auto; width:18px; height:18px; accent-color:#20c8b6; }
+    .lab-output { margin-top:16px; }
+    .lab-output:empty { display:none; }
+    .lab-audio { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:14px 0; }
+    .lab-audio article { min-width:0; padding:12px; border:1px solid #294251; border-radius:14px; background:#0b1824; }
+    .lab-audio strong { display:block; margin-bottom:6px; }
+    .lab-audio audio { margin-top:4px; }
+    .metric-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:9px; margin:12px 0; }
+    .metric { border:1px solid #294653; border-radius:12px; padding:10px 12px; background:#0b1824; }
+    .metric strong { display:block; color:#6ce7d4; font-size:.8rem; }
+    .metric span { color:#d8e9ed; }
+    .upload-consent { margin:12px 0; padding:11px 12px; border:1px solid #66502d; border-radius:12px; background:#24251f; color:#f1d9a1; font-size:.84rem; }
+    .upload-consent input { accent-color:#20c8b6; margin-right:7px; }
+    .reflection-controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .result-link { display:inline-flex; margin:7px 8px 0 0; color:#65e4d2; font-weight:750; }
+    .lab-note { color:#9aafbb; font-size:.82rem; }
+    .account-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+    .account-actions .btn { min-height:40px; padding:9px 13px; font-size:.88rem; }
+    .account-name { color:#dff8f4; font-size:.88rem; font-weight:750; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .game-zone { margin:22px 0; scroll-margin-top:18px; }
+    .game-hero { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr); gap:24px; align-items:center; padding:clamp(20px,3vw,30px); border:1px solid #2b5260; border-radius:22px; background:radial-gradient(ellipse at 88% 2%,#176b642e,transparent 30%),linear-gradient(135deg,#102432,#0d1b28); box-shadow:var(--shadow); }
+    .game-kicker { color:#60e2cf; font-size:.75rem; font-weight:900; letter-spacing:.11em; text-transform:uppercase; margin:0 0 5px; }
+    .game-hero h2 { color:#edf8f8; font:500 clamp(1.7rem,3vw,2.4rem)/1.15 Georgia,serif; letter-spacing:-.035em; margin:0; }
+    .game-hero-copy { color:#a9bdc7; max-width:560px; margin:8px 0 0; }
+    .save-note { color:#8fa8b3; font-size:.8rem; margin:12px 0 0; }
+    .player-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .player-stat { min-width:0; padding:12px 13px; border:1px solid #294653; border-radius:13px; background:#0b1824; }
+    .player-stat span { display:block; color:#93aab5; font-size:.72rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+    .player-stat strong { display:block; margin-top:3px; color:#e8f5f6; font-size:clamp(1.15rem,2.1vw,1.6rem); font-variant-numeric:tabular-nums; }
+    .xp-wrap { margin-top:10px; }
+    .xp-label { display:flex; justify-content:space-between; gap:8px; color:#9db4be; font-size:.76rem; }
+    .xp-track { height:8px; margin-top:5px; overflow:hidden; border-radius:999px; background:#203541; }
+    .xp-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#22b9aa,#88f0d8); transition:width .55s cubic-bezier(.2,.7,.2,1); }
+    .game-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:15px; align-items:start; }
+    .game-card { min-width:0; padding:clamp(17px,2.6vw,23px); border:1px solid #294251; border-radius:18px; background:linear-gradient(150deg,#11212f,#0e1b28); box-shadow:var(--shadow); }
+    .game-card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:13px; }
+    .game-card h3 { color:#eaf6f7; margin:0; font-size:1.08rem; }
+    .game-card-head p { color:#9aafbb; margin:3px 0 0; font-size:.86rem; }
+    .points-tag { flex:0 0 auto; padding:5px 9px; border:1px solid #2a615d; border-radius:999px; color:#71ead8; background:#123838; font-size:.74rem; font-weight:850; }
+    .quiz-question { margin:15px 0 10px; color:#e6f1f4; font-size:1.03rem; font-weight:750; }
+    .quiz-options { display:grid; gap:8px; }
+    .quiz-option { display:flex; align-items:flex-start; gap:10px; width:100%; padding:11px 12px; text-align:left; color:#cbdce1; background:#0b1824; border:1px solid #294251; border-radius:12px; transition:background .18s,border-color .18s,transform .18s; }
+    .quiz-option:hover { transform:translateX(2px); border-color:#3b7d81; background:#102631; }
+    .quiz-option[aria-pressed="true"] { color:#effbfa; border-color:#2dc5b5; background:#123638; box-shadow:inset 0 0 0 1px #2dc5b52e; }
+    .option-letter { display:grid; place-items:center; flex:0 0 24px; height:24px; border:1px solid #355260; border-radius:7px; color:#78ded0; font-size:.74rem; font-weight:900; }
+    .quiz-feedback { min-height:1.4em; margin:10px 0 0; color:#a9bdc5; font-size:.86rem; }
+    .quiz-feedback.good { color:#78e6b7; }
+    .quiz-feedback.try-again { color:#f3cd80; }
+    .game-card select { margin:0 0 10px; }
+    .game-audio { width:100%; margin:4px 0 10px; }
+    .game-audio[hidden] { display:none; }
+    .game-toast { min-height:1.3em; margin:9px 0 0; color:#9aafbb; font-size:.84rem; }
+    .escape-room { margin-top:16px; padding:clamp(18px,3vw,26px); border:1px solid #315262; border-radius:20px; background:radial-gradient(ellipse at 100% 0,#176b6420,transparent 36%),linear-gradient(145deg,#10212e,#0c1925); box-shadow:var(--shadow); }
+    .escape-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:15px; }
+    .escape-head h3 { margin:0; color:#edf8f8; font-size:1.2rem; }
+    .escape-head p:not(.game-kicker) { margin:4px 0 0; color:#9db2bc; font-size:.88rem; }
+    .escape-layout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr); gap:14px; align-items:stretch; }
+    .escape-stage { padding:16px; border:1px solid #294653; border-radius:15px; background:#091722; }
+    .escape-stage-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .escape-stage-top strong { color:#dff5f3; font-size:.88rem; }
+    .escape-progress { color:#77dece; font-size:.75rem; font-weight:850; }
+    .caller-bubble { position:relative; margin:0; padding:15px 16px; border:1px solid #3d4353; border-radius:15px 15px 15px 4px; color:#e8eff5; background:linear-gradient(145deg,#182636,#151e2c); font-size:1rem; line-height:1.65; animation:escape-pop .24s ease-out both; }
+    .caller-label { display:block; margin-bottom:6px; color:#8eb5be; font-size:.7rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase; }
+    .escape-choices { display:grid; gap:8px; margin-top:14px; }
+    .escape-choice { display:flex; align-items:flex-start; gap:10px; width:100%; padding:11px 13px; border:1px solid #2b4654; border-radius:12px; text-align:left; color:#d6e5e9; background:#102330; transition:transform .18s,border-color .18s,background .18s; }
+    .escape-choice:hover { transform:translateX(3px); border-color:#35a99f; background:#12313a; }
+    .escape-choice:focus-visible { outline:3px solid #5fe8d6; outline-offset:3px; }
+    .escape-choice:disabled { opacity:.55; cursor:default; transform:none; }
+    .escape-choice-mark { display:grid; place-items:center; flex:0 0 24px; height:24px; border:1px solid #3a6970; border-radius:8px; color:#67e1d0; font-size:.76rem; font-weight:900; }
+    .escape-brief { padding:16px; border:1px solid #294653; border-radius:15px; background:linear-gradient(150deg,#10242f,#0c1a26); }
+    .escape-brief h4 { margin:0 0 8px; color:#dff4f3; font-size:.9rem; }
+    .escape-brief p { margin:0; color:#9fb4bd; font-size:.86rem; line-height:1.6; }
+    .escape-brief ul { padding-left:19px; margin:12px 0 0; color:#a9bdc5; font-size:.82rem; }
+    .escape-brief li { margin:5px 0; }
+    .escape-outcome { margin-top:13px; padding:14px; border:1px solid #2d645a; border-radius:13px; background:#102b2a; animation:escape-pop .22s ease-out both; }
+    .escape-outcome.risky { border-color:#765b38; background:#2c281f; }
+    .escape-outcome h4 { margin:0 0 5px; color:#83ecc8; }
+    .escape-outcome.risky h4 { color:#f2cf8a; }
+    .escape-outcome p { margin:4px 0; color:#c0d1d1; font-size:.88rem; }
+    .escape-path { margin-top:10px !important; color:#83ded1 !important; font-size:.78rem !important; }
+    .spoken-practice { margin-top:16px; padding:clamp(18px,3vw,25px); border:1px solid #315262; border-radius:20px; background:linear-gradient(145deg,#10212e,#0b1824); box-shadow:var(--shadow); }
+    .spoken-practice-head h3 { margin:0; color:#edf8f8; font-size:1.12rem; }
+    .spoken-practice-head p:not(.game-kicker) { margin:4px 0 14px; color:#9db2bc; font-size:.88rem; }
+    .response-prompt { padding:12px 14px; border-left:3px solid #42cfbd; border-radius:0 11px 11px 0; color:#dcebed; background:#102b32; font-size:.9rem; }
+    .response-prompt strong { color:#6fe3d2; }
+    .response-controls { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin-top:12px; }
+    .response-controls select { width:auto; min-width:140px; margin:0; }
+    .response-consent { display:flex; align-items:flex-start; gap:9px; margin:13px 0 4px; padding:11px 12px; border:1px solid #66502d; border-radius:12px; color:#f1d9a1; background:#24251f; font-size:.83rem; }
+    .response-consent input { flex:0 0 auto; margin-top:4px; accent-color:#20c8b6; }
+    .response-consent span { display:block; }
+    .response-transcript { min-height:86px; margin-top:11px; font-size:.9rem; }
+    .response-feedback { margin-top:12px; padding:13px 14px; border:1px solid #2b565d; border-radius:12px; color:#c9dcdf; background:#0b1a25; }
+    .response-feedback h4 { margin:0 0 6px; color:#71e4d1; font-size:.9rem; }
+    .response-feedback p { margin:0; color:#b1c4cb; font-size:.88rem; }
+    .response-controls .btn { min-height:42px; }
+    .response-consent + .game-toast { margin:8px 0 12px; }
+    .response-feedback[hidden] { display:none; }
+    @media (max-width:620px) { .response-controls { align-items:stretch; } .response-controls select,.response-controls .btn { width:100%; } .response-controls .points-tag { align-self:flex-start; } }
+    .transcript-review { margin:16px 0; padding:15px; border:1px solid #294653; border-radius:15px; background:#0b1824; }
+    .transcript-review-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:11px; }
+    .transcript-review h4 { margin:0; color:#e6f4f5; font-size:1rem; }
+    .transcript-review-head p { margin:3px 0 0; color:#95abb5; font-size:.83rem; }
+    .timeline-list { position:relative; display:grid; gap:8px; }
+    .timeline-list::before { position:absolute; content:""; left:14px; top:15px; bottom:15px; width:2px; background:#294753; }
+    .timeline-moment { position:relative; display:grid; grid-template-columns:30px minmax(0,1fr) auto; align-items:start; gap:9px; width:100%; padding:10px 11px 10px 7px; border:1px solid #263f4c; border-radius:11px; text-align:left; color:#c8d9df; background:#101f2b; transition:background .18s,border-color .18s,transform .18s; }
+    .timeline-moment:hover { transform:translateX(2px); border-color:#36747a; background:#122733; }
+    .timeline-moment[aria-pressed="true"] { color:#edfbf8; border-color:#32b9aa; background:#123437; }
+    .timeline-index { position:relative; z-index:1; display:grid; place-items:center; width:25px; height:25px; border:1px solid #37616a; border-radius:50%; color:#72ded1; background:#10232d; font-size:.68rem; font-weight:900; font-variant-numeric:tabular-nums; }
+    .timeline-moment[aria-pressed="true"] .timeline-index { color:#06151c; border-color:#63e4d2; background:#63e4d2; }
+    .timeline-copy { min-width:0; font-size:.89rem; line-height:1.5; overflow-wrap:anywhere; }
+    .timeline-action { padding:3px 0 0; color:#6fdccc; font-size:.72rem; font-weight:850; white-space:nowrap; }
+    .timeline-moment[aria-pressed="true"] .timeline-action { color:#a4f2e6; }
+    .timeline-summary { margin:10px 0 0; padding:10px 11px; border-left:3px solid #37c9b9; border-radius:0 9px 9px 0; color:#a9c0c6; background:#10272d; font-size:.82rem; }
+    .timeline-summary:empty { display:none; }
+    .confidence-check { min-width:0; margin:2px 0 12px; padding:12px; border:1px solid #294653; border-radius:13px; background:#0b1824; }
+    .confidence-check legend { padding:0 5px; color:#dcebee; font-size:.83rem; font-weight:850; }
+    .confidence-check > p { margin:0 0 8px; color:#95abb5; font-size:.79rem; }
+    .confidence-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+    .confidence-option { display:flex; align-items:center; justify-content:center; gap:6px; min-height:38px; margin:0; padding:7px 9px; border:1px solid #2a4552; border-radius:10px; color:#b9cbd1; background:#10212d; font-size:.78rem; font-weight:750; cursor:pointer; }
+    .confidence-option:has(input:checked) { color:#e8fbf7; border-color:#37b9aa; background:#123538; box-shadow:inset 0 0 0 1px #37b9aa38; }
+    .confidence-option input { width:15px; height:15px; margin:0; accent-color:#42d2bf; }
+    .certainty-row { display:flex; align-items:center; gap:9px; margin-top:9px; color:#9aafbb; font-size:.77rem; }
+    .certainty-row label { flex:0 0 auto; margin:0; color:inherit; font-size:inherit; }
+    .certainty-row select { min-width:0; flex:1; margin:0; padding:7px 9px; font-size:.78rem; }
+    .confidence-result { margin:15px 0; padding:14px; border:1px solid #31515d; border-radius:14px; background:linear-gradient(135deg,#10252f,#0c1a26); }
+    .confidence-result h4 { margin:0 0 9px; color:#e5f5f5; font-size:.96rem; }
+    .confidence-pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .confidence-cell { padding:10px 11px; border:1px solid #294653; border-radius:11px; background:#0b1824; }
+    .confidence-cell span { display:block; color:#8fa9b3; font-size:.68rem; font-weight:850; letter-spacing:.06em; text-transform:uppercase; }
+    .confidence-cell strong { display:block; margin-top:3px; color:#e5f5f5; font-size:.88rem; }
+    .confidence-cell small { display:block; margin-top:2px; color:#9ab0ba; font-size:.74rem; }
+    .confidence-explanation { margin:9px 0 0 !important; color:#afc4ca !important; font-size:.82rem; }
+    @media (max-width:540px) { .timeline-moment { grid-template-columns:27px minmax(0,1fr); } .timeline-action { grid-column:2; padding-top:0; } }
+    @media (max-width:540px) { .confidence-options { grid-template-columns:1fr; } .confidence-option { justify-content:flex-start; } .confidence-pair { grid-template-columns:1fr; } .certainty-row { align-items:flex-start; flex-direction:column; } .certainty-row select { width:100%; } }
+    @keyframes escape-pop { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .account-dialog { width:min(460px,calc(100% - 28px)); padding:0; border:1px solid #345362; border-radius:20px; color:#e8f5f6; background:#10202d; box-shadow:0 28px 90px #000a; }
+    .account-dialog::backdrop { background:#020911b8; backdrop-filter:blur(5px); }
+    .account-dialog form { padding:24px; }
+    .dialog-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .dialog-top h2 { margin:0; color:#eff9fa; font:500 1.7rem/1.15 Georgia,serif; }
+    .dialog-top p { margin:5px 0 0; color:#9aafbb; font-size:.88rem; }
+    .icon-button { width:38px; height:38px; border:1px solid #345362; border-radius:12px; color:#d7e9ec; background:#142938; font-size:1.15rem; }
+    .account-dialog label { margin-top:14px; }
+    .account-dialog input { width:100%; border:1px solid #345362; border-radius:11px; padding:11px 12px; color:#e8f5f6; background:#091722; }
+    .account-dialog .btn { width:100%; margin-top:15px; }
+    .auth-mode-switch { display:flex; gap:6px; margin:15px 0 3px; padding:4px; border:1px solid #294653; border-radius:12px; background:#0b1824; }
+    .auth-mode-switch button { flex:1; padding:8px; border:0; border-radius:8px; color:#9aafbb; background:transparent; font-weight:800; }
+    .auth-mode-switch button[aria-pressed="true"] { color:#e8f5f6; background:#1a3441; }
+    #accountStatus { min-height:1.3em; margin:10px 0 0; color:#a9bdc5; font-size:.86rem; }
+    #accountStatus.error { color:#ffae9c; }
+    #showAchievements { margin-top:10px; }
+    .reward-dialog { position:relative; width:min(820px,calc(100% - 24px)); max-width:none; max-height:min(92vh,900px); overflow:auto; padding:0; border:1px solid #8f7139; border-radius:25px; color:#f5f5eb; background:radial-gradient(ellipse at 50% 0,#7e612c66,transparent 48%),linear-gradient(155deg,#172431,#0c1520 60%,#171628); box-shadow:0 30px 100px #000b,0 0 80px #e4b34724; }
+    .reward-dialog::backdrop { background:#02060bdb; backdrop-filter:blur(8px); }
+    .reward-content { position:relative; isolation:isolate; padding:clamp(18px,4vw,34px); }
+    .reward-coin-rain { position:absolute; inset:0 0 auto; height:280px; overflow:hidden; pointer-events:none; z-index:-1; }
+    .reward-coin { position:absolute; top:-34px; left:var(--coin-x); width:22px; height:22px; display:grid; place-items:center; border:2px solid #ffedaa; border-radius:50%; color:#704509; background:linear-gradient(145deg,#fff2a7,#d89c28); box-shadow:0 0 18px #f7c9548a; font-size:12px; font-weight:1000; animation:reward-coin-drop 1.8s cubic-bezier(.2,.7,.3,1) var(--coin-delay) both; }
+    .reward-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .reward-kicker { margin:0 0 6px; color:#f2c85d; font-size:.72rem; font-weight:950; letter-spacing:.16em; text-transform:uppercase; }
+    .reward-top h2 { margin:0; color:#fff6d9; font:600 clamp(1.65rem,5vw,2.5rem)/1.08 Georgia,serif; }
+    .reward-top p:not(.reward-kicker) { margin:7px 0 0; color:#aebec6; font-size:.88rem; }
+    .reward-close { flex:0 0 auto; width:40px; height:40px; border:1px solid #665431; border-radius:13px; color:#ffe49b; background:#1a2730; font-size:1.25rem; }
+    .reward-banner { display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px; margin:20px 0 14px; padding:16px 18px; border:1px solid #edca71; border-radius:18px; background:linear-gradient(110deg,#4c3b1d,#2a2b2c 62%,#382840); box-shadow:inset 0 1px #fff4,0 12px 30px #0003; animation:reward-banner-in .48s cubic-bezier(.16,1,.3,1) both; }
+    .reward-banner-label { color:#e9d9b0; font-size:.76rem; font-weight:850; letter-spacing:.09em; text-transform:uppercase; }
+    .reward-banner strong { display:block; color:#fff1b9; font-size:clamp(1.7rem,6vw,3rem); line-height:1; text-shadow:0 0 24px #f5c34269; }
+    .reward-banner small { color:#d2c8ad; }
+    .reward-medal { display:grid; place-items:center; width:76px; height:76px; border:2px solid #ffe7a0; border-radius:50%; color:#704d0c; background:radial-gradient(circle at 35% 25%,#fff8c8,#f0c34b 60%,#ae7119); box-shadow:0 0 30px #f4ca5770,inset 0 2px 6px #fff9; font-size:2rem; animation:reward-medal-in .7s cubic-bezier(.2,1.6,.35,1) .12s both; }
+    .reward-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+    .reward-stat { padding:12px; border:1px solid #334653; border-radius:14px; background:#12202cdd; }
+    .reward-stat span { display:block; color:#95aeb9; font-size:.67rem; font-weight:850; letter-spacing:.1em; text-transform:uppercase; }
+    .reward-stat strong { display:block; margin-top:4px; color:#f3f8f5; font-size:1.05rem; }
+    .reward-stat small { display:block; margin-top:2px; color:#a5b7bb; font-size:.72rem; }
+    .achievement-heading { display:flex; justify-content:space-between; align-items:end; gap:12px; margin:22px 0 10px; }
+    .achievement-heading h3 { margin:0; color:#eaf3f3; font-size:1rem; }
+    .achievement-heading span { color:#a1b1b8; font-size:.75rem; }
+    .achievement-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .achievement-card { display:grid; grid-template-columns:42px minmax(0,1fr); gap:10px; align-items:center; min-width:0; padding:11px; border:1px solid #334651; border-radius:14px; background:#101d28ef; transition:transform .2s,border-color .2s,background .2s; }
+    .achievement-card.is-earned { border-color:#957639; background:linear-gradient(130deg,#342c1e,#17232d); }
+    .achievement-card.is-new { border-color:#f0cb68; box-shadow:0 0 20px #eac45836; animation:reward-card-in .45s cubic-bezier(.16,1,.3,1) both; }
+    .achievement-icon { display:grid; place-items:center; width:40px; height:40px; border:1px solid #45545a; border-radius:12px; color:#9cacb2; background:#17242d; font-size:1.2rem; filter:grayscale(.65); }
+    .is-earned .achievement-icon { color:#47350b; border-color:#edcb73; background:linear-gradient(145deg,#fff0a9,#d8a034); filter:none; }
+    .achievement-copy { min-width:0; }
+    .achievement-copy strong { display:block; color:#e8eeee; font-size:.84rem; }
+    .achievement-copy small { display:block; margin-top:2px; color:#9aaeb5; font-size:.71rem; }
+    .achievement-meter { height:5px; margin-top:7px; overflow:hidden; border-radius:99px; background:#263640; }
+    .achievement-meter i { display:block; width:var(--achievement-progress); height:100%; border-radius:inherit; background:linear-gradient(90deg,#d29732,#ffe695); transition:width .55s cubic-bezier(.2,.8,.2,1); }
+    .achievement-status { display:block; margin-top:4px; color:#d0b96f; font-size:.67rem; font-weight:850; }
+    .reward-actions { display:flex; justify-content:flex-end; margin-top:16px; }
+    @keyframes reward-coin-drop { 0% { opacity:0; transform:translate3d(0,-28px,0) rotate(0) scale(.65); } 15% { opacity:1; } 75% { opacity:1; } 100% { opacity:0; transform:translate3d(var(--coin-drift),300px,0) rotate(480deg) scale(.8); } }
+    @keyframes reward-banner-in { from { opacity:0; transform:translateY(18px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes reward-medal-in { from { opacity:0; transform:scale(.2) rotate(-35deg); } to { opacity:1; transform:scale(1) rotate(0); } }
+    @keyframes reward-card-in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    @media (max-width:540px) { .reward-stats { grid-template-columns:1fr 1fr; } .reward-medal { width:58px; height:58px; font-size:1.5rem; } .achievement-grid { grid-template-columns:1fr; } .reward-banner { padding:13px; } }
+    @media (prefers-reduced-motion:reduce) { .reward-coin,.reward-banner,.reward-medal,.achievement-card.is-new { animation:none; } .achievement-meter i { transition:none; } }
+    @media (max-width:960px) { .game-hero { grid-template-columns:1fr; } .account-actions { margin-left:auto; } }
+    @media (max-width:760px) { .game-grid,.escape-layout { grid-template-columns:1fr; } .account-actions { flex-wrap:wrap; } }
+    @media (max-width:540px) { .account-actions { width:100%; justify-content:flex-start; } .player-stats { gap:6px; } .player-stat { padding:9px; } .player-stat span { font-size:.62rem; } }
+    @media (prefers-reduced-motion:reduce) { .task-option,.quiz-option,.xp-fill { transition:none; } }
+    @media (max-width:760px) { .task-options { grid-template-columns:1fr; } .task-option { min-height:138px; } }
+    @media (max-width:680px) { .lab-options { grid-template-columns:1fr; } }
+    @media (prefers-reduced-motion: reduce) { .result.show, .task-panel { animation: none; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="announcement">✦ Multilingual fraud awareness · Practice safely across Indian languages <a href="#analysisHeading">Explore audio analysis →</a></div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">◈</div>
+        <div><h1>FraudCall Gym</h1></div>
+      </div>
+      <nav class="navlinks" aria-label="Main navigation">
+        <a href="#gameZone">Arena</a><a href="#how-it-works">How it works</a><a href="#practice">Practice</a><a href="#analysisHeading">Audio analysis</a>
+      </nav>
+      <div class="site-language">
+        <label for="siteLanguage">🌐 Site language</label>
+        <select id="siteLanguage" aria-describedby="siteLanguageStatus">
+          <option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="en-IN" selected>English</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option>
+        </select>
+        <p id="siteLanguageStatus" class="site-language-status" role="status" aria-live="polite">All 23 text languages</p>
+      </div>
+      <div class="session" aria-live="polite">
+        <strong id="sessionRounds">0 rounds completed</strong>
+        <span id="sessionScore">0 warning signs spotted</span>
+      </div>
+      <div class="account-actions" aria-label="Account">
+        <span id="accountName" class="account-name" hidden></span>
+        <button id="loginButton" class="btn secondary" type="button">Log in</button>
+        <button id="signupButton" class="btn" type="button">Create account</button>
+        <button id="logoutButton" class="btn secondary" type="button" hidden>Log out</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">A safer call starts with a little practice</p>
+      <h2>Trust your instincts.<br>Learn the signs.</h2>
+      <p>Practice with fictional calls, or analyze a short recording in your language. Get clear clues and safer next steps.</p>
+      <div class="hero-actions">
+        <a class="hero-primary" href="#gameZone">Play a challenge ↓</a>
+        <a class="hero-primary" href="#practice">Start a practice round ↓</a>
+        <a class="hero-secondary" href="#analysisHeading">Analyze a call</a>
+        <a class="hero-secondary" href="#analysisLanguage">23 text languages</a>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <span class="orb">अ</span><svg class="hero-wave" viewBox="0 0 320 42"><path d="M2 21 C22 21 22 7 42 7 S62 35 82 35 102 13 122 13 142 28 162 28 182 6 202 6 222 35 242 35 262 15 282 15 302 21 318 21"/><path d="M2 21 C22 21 22 35 42 35 S62 7 82 7 102 29 122 29 142 14 162 14 182 36 202 36 222 7 242 7 262 27 282 27 302 21 318 21"/></svg><span class="orb">▶</span>
+      </div>
+    </section>
+
+    <nav id="steps" class="steps" aria-label="Practice steps">
+      <div class="step current" id="stepListen"><span class="step-num">1</span> Listen</div>
+      <div class="step" id="stepAnswer"><span class="step-num">2</span> Spot the signs</div>
+      <div class="step" id="stepReview"><span class="step-num">3</span> Review</div>
+    </nav>
+
+    <div class="notice" role="note">
+      <span class="notice-icon" aria-hidden="true">🛡</span>
+      <p><strong>Practice safely.</strong> These calls are fictional. Never share a real password, OTP, bank detail, or payment information.</p>
+    </div>
+
+    <section class="task-picker" aria-labelledby="taskHeading">
+      <h2 id="taskHeading">What would you like to do?</h2>
+      <p>Choose one. You can switch any time.</p>
+      <div class="task-options" role="group" aria-label="Choose a task">
+        <button class="task-option" type="button" data-mode-choice="practice" aria-pressed="true"><span class="path-top"><span class="task-icon" aria-hidden="true">🎧</span><span class="path-tag">Start here · 5 min</span></span><span><strong>Practice spotting a scam</strong><small>Listen to a fictional call, identify the clues, and get friendly feedback.</small></span><span class="path-action">Open practice path <span aria-hidden="true">→</span></span></button>
+        <button class="task-option" type="button" data-mode-choice="check" aria-pressed="false"><span class="path-top"><span class="task-icon" aria-hidden="true">🔎</span><span class="path-tag">Quick check · 2 min</span></span><span><strong>Review a call or message</strong><small>Get a transcript and plain-language warning signs from a short recording or screenshot.</small></span><span class="path-action">Open review tools <span aria-hidden="true">→</span></span></button>
+        <button class="task-option" type="button" data-mode-choice="lab" aria-pressed="false"><span class="path-top"><span class="task-icon" aria-hidden="true">🧪</span><span class="path-tag">For testers</span></span><span><strong>Explore the model lab</strong><small>Compare language versions and see how Sarvam models handle a fictional scenario.</small></span><span class="path-action">Open model lab <span aria-hidden="true">→</span></span></button>
+      </div>
+      <p id="modeStatus" aria-live="polite">Step 1 of 3: choose a fictional call, then listen and answer when you’re ready.</p>
+    </section>
+
+    <section id="gameZone" class="game-zone" aria-labelledby="gameHeading">
+      <div class="game-hero">
+        <div>
+          <p class="game-kicker">FraudCall Arena · learn by playing</p>
+          <h2 id="gameHeading">Train your scam-spotting instincts.</h2>
+          <p class="game-hero-copy">Answer a quick question or listen to a fictional call. Earn points for correct answers and build a streak as you learn.</p>
+          <p id="saveNote" class="save-note">Playing as a guest. Create an account to save your points and streak across visits.</p>
+        </div>
+        <div>
+          <div class="player-stats" aria-label="Your game progress">
+            <div class="player-stat"><span>Total points</span><strong id="gamePoints">0</strong></div>
+            <div class="player-stat"><span>Current streak</span><strong id="gameStreak">0 ✦</strong></div>
+            <div class="player-stat"><span>Best streak</span><strong id="gameBestStreak">0</strong></div>
+          </div>
+          <div class="xp-wrap" aria-label="Level progress"><div class="xp-label"><span id="gameLevel">Starter · Level 1</span><span id="xpLabel">0 / 100 XP</span></div><div class="xp-track"><div id="xpFill" class="xp-fill"></div></div><button id="showAchievements" class="btn secondary small" type="button" hidden>🏅 View achievements</button></div>
+        </div>
+      </div>
+
+      <div class="game-grid">
+        <article class="game-card" aria-labelledby="quizHeading">
+          <div class="game-card-head"><div><p class="game-kicker">Quick challenge</p><h3 id="quizHeading">What would you do?</h3><p>Choose the safest response.</p></div><span id="quizPointsTag" class="points-tag">+20 points</span></div>
+          <p id="quizQuestion" class="quiz-question"></p>
+          <div id="quizOptions" class="quiz-options" role="group" aria-label="Answer choices"></div>
+          <div class="actions"><button id="submitQuiz" class="btn" type="button" disabled>Check my answer</button><button id="nextQuiz" class="btn secondary" type="button">Next question</button></div>
+          <p id="quizFeedback" class="quiz-feedback" role="status" aria-live="polite">Pick one answer to begin.</p>
+        </article>
+
+        <article class="game-card" aria-labelledby="listenGameHeading">
+          <div class="game-card-head"><div><p class="game-kicker">Listen & spot</p><h3 id="listenGameHeading">Can you catch the clue?</h3><p>Play a fictional call, then pick its main warning sign.</p></div><span class="points-tag">+15 points</span></div>
+          <label for="gameScenario">Choose a practice call</label>
+          <select id="gameScenario"><option value="parcel">Fake parcel fee</option><option value="bank">Fake bank KYC call</option><option value="prize">Fake prize fee</option></select>
+          <button id="generateGameClip" class="btn full" type="button">Create listening challenge</button>
+          <p id="gameAudioStatus" class="game-toast" role="status" aria-live="polite">A short fictional call will be generated for you.</p>
+          <audio id="gamePlayer" class="game-audio" controls preload="none" hidden aria-label="Fictional listening challenge"></audio>
+          <p class="quiz-question">Which warning sign did you hear?</p>
+          <div id="listenOptions" class="quiz-options" role="group" aria-label="Listening challenge answers"></div>
+          <button id="submitListen" class="btn secondary" type="button" disabled>Check listening answer</button>
+          <p id="listenFeedback" class="quiz-feedback" role="status" aria-live="polite"></p>
+        </article>
+      </div>
+
+      <section class="escape-room" aria-labelledby="escapeHeading">
+        <div class="escape-head">
+          <div><p class="game-kicker">Branching call · fictional</p><h3 id="escapeHeading">The parcel fee trap</h3><p>Choose what you’d do. The caller responds to your choice, then you decide how to finish.</p></div>
+          <span class="points-tag">+30 points</span>
+        </div>
+        <div class="escape-layout">
+          <div class="escape-stage">
+            <div class="escape-stage-top"><strong id="escapeStageLabel">Incoming call</strong><span id="escapeProgress" class="escape-progress">Your move · 1 of 2</span></div>
+            <blockquote id="escapeCaller" class="caller-bubble"><span class="caller-label">Fictional caller</span><span id="escapeCallerText">Your parcel is on hold. Pay a small delivery fee in the next ten minutes. Please don’t contact the courier office; I can sort it out here.</span></blockquote>
+            <div id="escapeChoices" class="escape-choices" role="group" aria-label="Choose what you would say"></div>
+            <div id="escapeOutcome" class="escape-outcome" hidden aria-live="polite"></div>
+            <div class="actions"><button id="restartEscape" class="btn secondary small" type="button" hidden>Try another path</button></div>
+          </div>
+          <aside class="escape-brief" aria-label="Scenario instructions">
+            <h4>Your mission</h4>
+            <p>This is a practice call. Explore a response and see how the conversation changes. Nothing you say here contacts a real caller or sends money.</p>
+            <ul><li>Take your time</li><li>Never share real codes or bank details</li><li>There is always a safe way to stop and verify</li></ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="spoken-practice" aria-labelledby="spokenPracticeHeading">
+        <div class="spoken-practice-head"><p class="game-kicker">Speak it once · practice safely</p><h3 id="spokenPracticeHeading">Rehearse your safe response</h3><p>Try saying what you’d do if someone asked for a code or urgent payment. Dictate will turn your short recording into text.</p></div>
+        <div class="response-prompt"><strong>Practice situation:</strong> A caller says your account will be blocked unless you read out a one-time code. <strong>Your goal:</strong> decline, end the call, and verify using an official number you find yourself.</div>
+        <div class="response-controls">
+          <label class="sr-only" for="safeResponseLanguage">Recording language</label>
+          <select id="safeResponseLanguage"><option value="en-IN">English</option><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select>
+          <button id="startSafeResponse" class="btn" type="button" disabled>Record my response</button>
+          <button id="stopSafeResponse" class="btn secondary" type="button" disabled>Stop recording</button>
+          <span id="safeResponseTimer" class="points-tag" aria-live="polite">30 sec max</span>
+        </div>
+        <label class="response-consent"><input id="safeResponseConsent" type="checkbox"><span>I agree to send this short recording to Sarvam Dictate for transcription. I will not speak a real password, code, phone number, or banking detail.</span></label>
+        <p id="safeResponseStatus" class="game-toast" role="status" aria-live="polite">Allow microphone access when prompted. You can stop early; recording ends at 30 seconds.</p>
+        <label for="safeResponseText">Your response, transcribed</label>
+        <textarea id="safeResponseText" class="response-transcript" placeholder="Your spoken response will appear here. You can edit it before requesting feedback." disabled></textarea>
+        <label class="response-consent"><input id="safeCoachConsent" type="checkbox" disabled><span>Send this transcript to Sarvam 105B for supportive feedback on whether it sets a clear boundary and verifies independently.</span></label>
+        <button id="reviewSafeResponse" class="btn" type="button" disabled>Review my response</button>
+        <div id="safeResponseFeedback" class="response-feedback" hidden aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section id="how-it-works" class="product-section" aria-labelledby="howHeading">
+      <div class="section-heading">
+          <div><p class="section-kicker">How it works</p><h2 id="howHeading">A clear path from practice to insight</h2><p>Ten Sarvam products power scenario generation, live practice, multilingual review, and beta-model comparisons.</p></div>
+      </div>
+      <div class="model-grid">
+        <article class="model-card"><span class="model-icon">01</span><h3>Saaras v4</h3><p>Transcribes submitted call audio and identifies the language.</p></article>
+        <article class="model-card"><span class="model-icon">02</span><h3>Mayura + Translate</h3><p>Creates scenario language variants and normalizes transcripts.</p></article>
+        <article class="model-card"><span class="model-icon">03</span><h3>Sarvam 105B</h3><p>Explains warning signs and gives practice feedback.</p></article>
+        <article class="model-card"><span class="model-icon">04</span><h3>Prism</h3><p>Scores fictional warning signs and risk dimensions.</p></article>
+        <article class="model-card"><span class="model-icon">05</span><h3>Bulbul v4 Flash</h3><p>Speaks fictional scenarios in supported languages.</p></article>
+        <article class="model-card"><span class="model-icon">06</span><h3>Token Factory</h3><p>Optionally compares a second model’s review with 105B.</p></article>
+        <article class="model-card"><span class="model-icon">07</span><h3>Dictate</h3><p>Turns a short spoken learner reflection into clean text.</p></article>
+        <article class="model-card"><span class="model-icon">08</span><h3>Document AI</h3><p>Extracts text from a message screenshot or PDF.</p></article>
+        <article class="model-card"><span class="model-icon">09</span><h3>Voice Agents</h3><p>Hosts a live fictional fraud-awareness practice session.</p></article>
+        <article class="model-card"><span class="model-icon">10</span><h3>Content Studio</h3><p>Dubs built-in fictional clips for language practice.</p></article>
+      </div>
+      <div class="language-band"><strong>Audio analysis · 23 languages</strong><div class="language-pills"><span>Hindi</span><span>English</span><span>Bengali</span><span>Tamil</span><span>Telugu</span><span>Gujarati</span><span>Kannada</span><span>Malayalam</span><span>Marathi</span><span>Punjabi</span><span>Odia</span><span>+ 11 more</span></div></div>
+    </section>
+
+    <section id="analyze" class="content-card product-section task-panel" data-mode-panel="check" aria-labelledby="analysisHeading">
+      <div class="card-head">
+        <div>
+          <h3 id="analysisHeading">Analyze a call recording</h3>
+          <p>Upload a WAV clip up to 30 seconds for multilingual transcript and scam-risk analysis.</p>
+        </div>
+        <span class="number-tag">30 sec max</span>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <div>
+          <label for="analysisLanguage">Audio language</label>
+          <select id="analysisLanguage">
+            <option value="unknown">Auto-detect (23 languages)</option>
+            <option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option>
+            <option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option>
+            <option value="en-IN">English</option><option value="gu-IN">Gujarati</option>
+            <option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option>
+            <option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option>
+            <option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option>
+            <option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option>
+            <option value="ne-IN">Nepali</option><option value="od-IN">Odia</option>
+            <option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option>
+            <option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option>
+            <option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option>
+            <option value="ur-IN">Urdu</option>
+          </select>
+          <label for="analysisFile">WAV recording</label>
+          <input id="analysisFile" type="file" accept=".wav,audio/wav,audio/x-wav">
+          <p id="uploadStatus" class="field-hint" role="status" aria-live="polite">Select a WAV recording. It must be 30 seconds or shorter.</p>
+        </div>
+        <div>
+          <label for="voiceLanguage">Read the result aloud</label>
+          <select id="voiceLanguage">
+            <option value="en-IN">English</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="none">Written result only</option>
+          </select>
+          <p id="voiceLanguageNote" class="field-hint">Spoken results are enabled for English and Hindi. In other site languages, the written result follows your selection.</p>
+          <fieldset class="confidence-check">
+            <legend>Your first impression · optional</legend>
+            <p>Before you see the review, how does this call feel?</p>
+            <div class="confidence-options">
+              <label class="confidence-option"><input type="radio" name="userRisk" value="low"> <span>Seems okay</span></label>
+              <label class="confidence-option"><input type="radio" name="userRisk" value="unsure"> <span>Not sure</span></label>
+              <label class="confidence-option"><input type="radio" name="userRisk" value="high"> <span>Seems suspicious</span></label>
+            </div>
+            <div class="certainty-row"><label for="analysisCertainty">How sure are you?</label><select id="analysisCertainty" disabled><option value="guess">Just a guess</option><option value="fairly">Fairly sure</option><option value="very">Very sure</option></select></div>
+          </fieldset>
+          <div class="actions"><button id="analyzeAudio" class="btn full" type="button" disabled>Analyze audio</button></div>
+        </div>
+      </div>
+      <section id="analysisResult" class="result card analysis-result" aria-live="polite"></section>
+    </section>
+
+    <div class="grid lab-grid">
+      <section id="stressLab" class="content-card task-panel" data-mode-panel="lab" aria-labelledby="stressHeading">
+        <div class="card-head"><div><p class="section-kicker">Beta model lab</p><h3 id="stressHeading">Stress-test one scenario across languages</h3><p>Compare the same fictional warning signs after translation, then review the language versions with Sarvam models.</p></div><span class="number-tag">Text-only test</span></div>
+        <div class="lab-options">
+          <div><label for="stressScenario">Scenario</label><select id="stressScenario"></select></div>
+          <div><label for="stressLanguage">Compare with</label><select id="stressLanguage"><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="mr-IN">Marathi</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option></select><p class="field-hint">This audio comparison uses Bulbul voice languages. The site and text tools support all 23 languages.</p></div>
+        </div>
+        <label class="check-row"><input id="includeTokenFactory" type="checkbox"><span>Also compare with Token Factory GLM-5.3. This makes one additional model request and may use account credits.</span></label>
+        <div class="actions"><button id="runStressTest" class="btn" type="button">Run language stress test</button><button id="copyBetaReport" class="btn secondary" type="button" disabled>Copy beta report for Cowork</button></div>
+        <p id="stressStatus" class="toast" role="status" aria-live="polite">Runs on built-in fictional scenario text. Audio is generated for listening; learner uploads aren’t part of this test.</p>
+        <div id="stressResult" class="lab-output result" aria-live="polite"></div>
+      </section>
+
+      <section id="messageScan" class="content-card task-panel" data-mode-panel="check" aria-labelledby="documentHeading">
+        <div class="card-head"><div><p class="section-kicker">Sarvam Vision · Document AI</p><h3 id="documentHeading">Check a suspicious message or notice</h3><p>Extract the text from a screenshot or PDF, then review warning signs with 105B and Prism.</p></div><span class="number-tag">10 MB max</span></div>
+        <label for="documentLanguage">Document language</label>
+        <select id="documentLanguage"><option value="unknown">Auto-detect (23 languages)</option><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="en-IN">English</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select>
+        <label for="messageFile">Message screenshot or PDF</label><input id="messageFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,application/pdf,image/png,image/jpeg,image/tiff">
+        <label class="upload-consent"><input id="documentConsent" type="checkbox">I understand the selected file is sent to Sarvam for text extraction and review. I’ll remove personal or banking details first.</label>
+        <button id="scanMessage" class="btn full" type="button" disabled>Extract and review message</button>
+        <p id="documentStatus" class="toast" role="status" aria-live="polite">Avoid uploading account statements, IDs, passwords, OTPs, or payment details.</p>
+        <div id="documentResult" class="lab-output result" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <div class="grid" id="taskPanels">
+      <section id="practice" class="content-card task-panel" data-mode-panel="practice" aria-labelledby="scenarioHeading">
+        <div class="card-head">
+          <div>
+            <h3 id="scenarioHeading">Choose a practice call</h3>
+            <p>Pick a scenario and generate its voice clip.</p>
+          </div>
+          <span class="number-tag">3 scenarios</span>
+        </div>
+
+        <label for="language">Audio language</label>
+        <select id="language">
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+        </select>
+        <p id="practiceVoiceLanguageNote" class="field-hint">Scenario audio voice is available in English and Hindi. Page text follows your site language selection.</p>
+
+        <label for="scenario">Scenario</label>
+        <select id="scenario"></select>
+
+        <div class="scenario-summary">
+          <div class="scenario-title"><span class="scenario-icon" id="scenarioIcon" aria-hidden="true">📦</span><span id="scenarioName"></span></div>
+          <p id="scenarioShort"></p>
+        </div>
+
+        <div class="audio-panel">
+          <div class="audio-top">
+            <div class="audio-icon" aria-hidden="true">▶</div>
+            <div>
+              <strong>Practice call audio</strong>
+              <p id="audioStatus" class="audio-status" role="status" aria-live="polite">Generate a clip when you’re ready.</p>
+            </div>
+          </div>
+          <audio id="player" controls hidden aria-label="Generated practice call audio"></audio>
+          <div class="actions">
+            <button id="generate" class="btn full" type="button">Generate clip with Sarvam</button>
+          </div>
+          <p id="generationMeta" class="subtle" hidden></p>
+        </div>
+
+        <div class="more-tools-heading">
+          <h4>More ways to practice</h4>
+          <p>Optional tools: create a translated practice clip, talk with the voice coach, or dictate your reflection.</p>
+        </div>
+        <div class="audio-panel" id="contentStudioPanel">
+          <div class="audio-top"><div class="audio-icon" aria-hidden="true">✦</div><div><strong>Localize a fictional clip with Content Studio</strong><p id="dubStatus" class="audio-status">Dub the built-in English practice scenario into another language.</p></div></div>
+          <label for="dubLanguage">Dub into</label>
+          <select id="dubLanguage"><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="mr-IN">Marathi</option><option value="pa-IN">Punjabi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option></select>
+          <label class="check-row"><input id="dubConsent" type="checkbox"><span>I confirm this is a fictional practice scenario and understand Content Studio processes the generated audio. Dubbing may use account credits.</span></label>
+          <button id="dubScenario" class="btn full" type="button" disabled>Create dubbed practice clip</button>
+          <div id="dubOutput" class="lab-output"></div>
+        </div>
+        <div class="audio-panel" id="liveVoicePanel" aria-labelledby="liveVoiceHeading">
+          <div class="audio-top">
+            <div class="audio-icon" aria-hidden="true">🎙</div>
+            <div>
+              <strong id="liveVoiceHeading">Practice with the voice coach</strong>
+              <p id="voiceAgentStatus" class="audio-status" role="status" aria-live="polite">Start a live browser conversation with the FraudCall Gym coach.</p>
+            </div>
+          </div>
+          <p id="voiceAgentLanguageNote" class="field-hint">Voice-agent speech uses the languages enabled in your Sarvam agent settings. Its on-screen transcript follows the site language.</p>
+          <div class="actions">
+            <button id="startVoiceAgent" class="btn full" type="button">Start voice practice</button>
+            <button id="muteVoiceAgent" class="btn secondary" type="button" disabled>Mute</button>
+            <button id="stopVoiceAgent" class="btn secondary" type="button" disabled>End session</button>
+          </div>
+          <div id="voiceTranscript" class="voice-transcript" aria-live="polite" aria-label="Voice practice transcript"></div>
+          <label class="check-row"><input id="coachTranslateConsent" type="checkbox"><span>If the live agent speaks English because your selected language is unavailable, allow Sarvam Translate to translate transcript text for this page.</span></label>
+          <label class="check-row"><input id="coachReviewConsent" type="checkbox"><span>After the call, send the text transcript to Sarvam 105B and Prism for coaching feedback. Leave unchecked to keep the transcript in this page only.</span></label>
+          <div id="coachReview" class="lab-output result" aria-live="polite"></div>
+          <div class="audio-panel" id="dictatePanel">
+            <strong>Dictate a practice reflection</strong>
+            <p class="audio-status">Record up to 30 seconds; Dictate turns your speech into clean text for the answer box.</p>
+            <label for="dictateLanguage">Reflection language</label>
+            <select id="dictateLanguage"><option value="auto">Auto-detect</option><option value="as-IN">Assamese</option><option value="bn-IN">Bengali</option><option value="brx-IN">Bodo</option><option value="doi-IN">Dogri</option><option value="en-IN">English</option><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option><option value="ks-IN">Kashmiri</option><option value="kok-IN">Konkani</option><option value="mai-IN">Maithili</option><option value="ml-IN">Malayalam</option><option value="mni-IN">Manipuri</option><option value="mr-IN">Marathi</option><option value="ne-IN">Nepali</option><option value="od-IN">Odia</option><option value="pa-IN">Punjabi</option><option value="sa-IN">Sanskrit</option><option value="sat-IN">Santali</option><option value="sd-IN">Sindhi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="ur-IN">Urdu</option></select>
+            <label class="check-row"><input id="dictateConsent" type="checkbox"><span>I understand this short recording is sent to Sarvam Dictate for transcription.</span></label>
+            <div class="reflection-controls"><button id="startReflection" class="btn secondary" type="button" disabled>Record reflection</button><button id="stopReflection" class="btn secondary" type="button" disabled>Stop and transcribe</button></div>
+            <p id="dictateStatus" class="toast" role="status" aria-live="polite"></p>
+          </div>
+          <p class="field-hint">Your browser will ask for microphone access when you start. Use fictional examples only; do not share real passwords, OTPs, or banking details.</p>
+        </div>
+
+        <details id="scriptDetails">
+          <summary>Show source script (builder view)</summary>
+          <p class="subtle">The script is shown for clip review. Keep it hidden from learners during a real practice round.</p>
+          <pre id="script"></pre>
+          <button id="copyScript" class="btn secondary small" type="button">Copy source script</button>
+          <p id="copyStatus" class="toast" role="status" aria-live="polite"></p>
+        </details>
+
+        <details>
+          <summary>Load an audio file instead</summary>
+          <label for="clip" class="subtle">Choose a matching WAV or audio file</label>
+          <input id="clip" type="file" accept="audio/*">
+          <p class="subtle">The selected file is loaded in this browser and is not uploaded.</p>
+        </details>
+      </section>
+
+      <section class="card task-panel" data-mode-panel="practice" aria-labelledby="answerHeading">
+        <div class="card-head">
+          <div>
+            <h3 id="answerHeading">What sounded suspicious?</h3>
+            <p>Write the clues you noticed in your own words.</p>
+          </div>
+          <span class="number-tag">Your turn</span>
+        </div>
+
+        <label for="answer" class="sr-only">Your answer</label>
+        <textarea id="answer" placeholder="For example: They asked for money and rushed me..."></textarea>
+        <p class="field-hint">You can answer in English or Hindi. Your answer stays in this page.</p>
+
+        <button id="hintToggle" class="hint-button" type="button" aria-expanded="false" aria-controls="hintBox">Need a hint?</button>
+        <div id="hintBox" class="hint-box" hidden></div>
+
+        <div class="actions">
+          <button id="check" class="btn" type="button">Check my answer</button>
+          <button id="surprise" class="btn secondary" type="button">Surprise me</button>
+        </div>
+
+        <div id="result" class="card result" aria-live="polite"></div>
+        <div class="actions" id="reviewActions" hidden>
+          <button id="replay" class="btn secondary small" type="button">Replay call</button>
+          <button id="next" class="btn small" type="button">Next scenario</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="app-footer">
+      <span class="footer-brand">FraudCall Gym</span>
+      <span>Practice prototype · Risk scores are assistive signals · Voice origin is unverified</span>
+      <nav class="footer-links" aria-label="Footer navigation"><a href="#how-it-works">How it works</a><a href="#practice">Practice</a><a href="#analyze">Analyze audio</a></nav>
+    </footer>
+  </main>
+
+  <dialog id="accountDialog" class="account-dialog" aria-labelledby="accountDialogHeading">
+    <form id="accountForm">
+      <div class="dialog-top"><div><h2 id="accountDialogHeading">Save your progress</h2><p id="accountDialogCopy">Create an account to keep your points, streak, and completed rounds.</p></div><button id="closeAccountDialog" class="icon-button" type="button" aria-label="Close">×</button></div>
+      <div class="auth-mode-switch" role="group" aria-label="Account action"><button id="showSignup" type="button" aria-pressed="true">Create account</button><button id="showLogin" type="button" aria-pressed="false">Log in</button></div>
+      <label id="accountNameLabel" for="accountFullName">Your name</label><input id="accountFullName" name="name" autocomplete="name" maxlength="80" required>
+      <label for="accountEmail">Email</label><input id="accountEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <label for="accountPassword">Password</label><input id="accountPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+      <p class="field-hint">Use at least 8 characters. Your password is stored as a one-way hash.</p>
+      <p id="accountStatus" role="status" aria-live="polite"></p>
+      <button id="accountSubmit" class="btn" type="submit">Create account</button>
+    </form>
+  </dialog>
+
+  <dialog id="rewardDialog" class="reward-dialog" aria-labelledby="rewardHeading" aria-describedby="rewardDescription">
+    <div class="reward-content">
+      <div id="rewardCoinRain" class="reward-coin-rain" aria-hidden="true"></div>
+      <div class="reward-top"><div><p class="reward-kicker">FraudCall Gym · achievements</p><h2 id="rewardHeading">Reward unlocked!</h2><p id="rewardDescription">Your safe choices are building a stronger streak.</p></div><button id="closeRewardDialog" class="reward-close" type="button" aria-label="Close rewards">×</button></div>
+      <div class="reward-banner"><div><span class="reward-banner-label">Points earned</span><strong id="rewardPoints">+0</strong><small id="rewardLevelProgress">0 / 100 XP to next level</small></div><div id="rewardMedal" class="reward-medal" aria-hidden="true">★</div></div>
+      <div class="reward-stats"><div class="reward-stat"><span>Total points</span><strong id="rewardTotalPoints">0</strong><small>Saved to your account</small></div><div class="reward-stat"><span>Current streak</span><strong id="rewardCurrentStreak">0 ✦</strong><small>Correct challenges in a row</small></div><div class="reward-stat"><span>Best streak</span><strong id="rewardBestStreak">0</strong><small>Your personal record</small></div></div>
+      <div class="achievement-heading"><h3>Your achievements</h3><span id="achievementCount">0 unlocked</span></div>
+      <div id="achievementGrid" class="achievement-grid"></div>
+      <div class="reward-actions"><button id="rewardDone" class="btn" type="button">Keep training</button></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/voice-agent.ts"></script>
+  <script>
+    const SITE_LANGUAGES = [
+      ["as-IN", "Assamese"], ["bn-IN", "Bengali"], ["brx-IN", "Bodo"], ["doi-IN", "Dogri"],
+      ["en-IN", "English"], ["gu-IN", "Gujarati"], ["hi-IN", "Hindi"], ["kn-IN", "Kannada"],
+      ["ks-IN", "Kashmiri"], ["kok-IN", "Konkani"], ["mai-IN", "Maithili"], ["ml-IN", "Malayalam"],
+      ["mni-IN", "Manipuri"], ["mr-IN", "Marathi"], ["ne-IN", "Nepali"], ["od-IN", "Odia"],
+      ["pa-IN", "Punjabi"], ["sa-IN", "Sanskrit"], ["sat-IN", "Santali"], ["sd-IN", "Sindhi"],
+      ["ta-IN", "Tamil"], ["te-IN", "Telugu"], ["ur-IN", "Urdu"],
+    ];
+    const siteLanguage = document.getElementById("siteLanguage");
+    const siteLanguageStatus = document.getElementById("siteLanguageStatus");
+    const translationTargets = new Set();
+    const nodeTranslationMeta = new WeakMap();
+    const attributeTranslationMeta = new WeakMap();
+    let applyingSiteTranslation = false;
+    let siteTranslationRequest = 0;
+    let siteTranslationTimer = null;
+    let siteTranslationBusy = false;
+    const UI_TRANSLATION_LIMIT = 1750;
+
+    function languageBase(code) { return code === "en-IN" ? "en" : code.split("-")[0]; }
+    function getTranslationMeta(node, attribute = null) {
+      let meta;
+      if (attribute) {
+        let attributes = attributeTranslationMeta.get(node);
+        if (!attributes) { attributes = new Map(); attributeTranslationMeta.set(node, attributes); }
+        meta = attributes.get(attribute);
+        if (!meta) {
+          meta = { node, attribute, source: node.getAttribute(attribute) || "", rendered: null, locale: null };
+          attributes.set(attribute, meta);
+          translationTargets.add(meta);
+        }
+      } else {
+        meta = nodeTranslationMeta.get(node);
+        if (!meta) {
+          meta = { node, attribute: null, source: node.data, rendered: null, locale: null };
+          nodeTranslationMeta.set(node, meta);
+          translationTargets.add(meta);
+        }
+      }
+      const current = attribute ? (node.getAttribute(attribute) || "") : node.data;
+      if (meta.rendered !== null && current !== meta.rendered) {
+        meta.source = current;
+        meta.rendered = null;
+      }
+      return meta;
+    }
+
+    function currentTargetValue(meta) {
+      return meta.attribute ? (meta.node.getAttribute(meta.attribute) || "") : meta.node.data;
+    }
+
+    function setTargetValue(meta, value, locale) {
+      if (meta.attribute) meta.node.setAttribute(meta.attribute, value);
+      else meta.node.data = value;
+      meta.rendered = value;
+      meta.locale = locale;
+    }
+
+    function collectTranslationTargets(root = document.body, locale = siteLanguage.value) {
+      const found = [];
+      const accept = meta => {
+        if (!meta.source.trim()) return;
+        if (meta.locale === locale && currentTargetValue(meta) === meta.rendered) return;
+        found.push(meta);
+      };
+      const elements = [];
+      if (root.nodeType === Node.ELEMENT_NODE) elements.push(root);
+      if (root.querySelectorAll) elements.push(...root.querySelectorAll("*"));
+      for (const element of elements) {
+        if (element.matches("script,style,svg,canvas,[data-translation-skip]")) continue;
+        for (const attribute of ["placeholder", "title", "aria-label"]) {
+          if (element.hasAttribute(attribute)) accept(getTranslationMeta(element, attribute));
+        }
+      }
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!parent || parent.closest("script,style,svg,canvas,[data-translation-skip]")) return NodeFilter.FILTER_REJECT;
+          return node.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        },
+      });
+      let node;
+      while ((node = walker.nextNode())) accept(getTranslationMeta(node));
+      return found;
+    }
+
+    function translationSource(meta) {
+      const tagged = meta.node.nodeType === Node.ELEMENT_NODE ? meta.node : meta.node.parentElement;
+      const source = tagged?.closest("[data-translation-source]")?.dataset.translationSource;
+      return SITE_LANGUAGES.some(([code]) => code === source) ? source : "en-IN";
+    }
+
+    function translationCacheKey(source, target, text) { return `fcg-ui-${source}-${target}-${text}`; }
+    function readTranslationCache(source, target, text) {
+      try { return localStorage.getItem(translationCacheKey(source, target, text)); } catch { return null; }
+    }
+    function writeTranslationCache(source, target, text, translated) {
+      try { localStorage.setItem(translationCacheKey(source, target, text), translated); } catch { /* Cache is optional. */ }
+    }
+
+    async function callUiTranslation(text, source, target) {
+      const response = await fetch("/api/translate-ui", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, source_language_code: source, target_language_code: target }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Translation request failed.");
+      return data.translated_text;
+    }
+
+    async function translateTextGroup(items, source, target) {
+      const separator = "QZXFCGSEGQ";
+      const translated = await callUiTranslation(items.map(item => item.text).join(`\n${separator}\n`), source, target);
+      const pieces = translated.split(separator).map(piece => piece.trim());
+      if (pieces.length === items.length && pieces.every(Boolean)) return pieces;
+      const translatedPieces = [];
+      for (let index = 0; index < items.length; index += 4) {
+        translatedPieces.push(...await Promise.all(items.slice(index, index + 4).map(item => callUiTranslation(item.text, source, target))));
+      }
+      return translatedPieces;
+    }
+
+    async function translatePendingTargets(targets, locale, requestId) {
+      const groupedTargets = new Map();
+      for (const meta of targets) {
+        const source = translationSource(meta);
+        if (!groupedTargets.has(source)) groupedTargets.set(source, []);
+        groupedTargets.get(source).push(meta);
+      }
+      for (const [source, sourceTargets] of groupedTargets) {
+        const pendingByText = new Map();
+        for (const meta of sourceTargets) {
+          if (source === locale) { setTargetValue(meta, meta.source, locale); continue; }
+          const cached = readTranslationCache(source, locale, meta.source);
+          if (cached) { setTargetValue(meta, cached, locale); continue; }
+          const existing = pendingByText.get(meta.source);
+          if (existing) existing.metas.push(meta);
+          else pendingByText.set(meta.source, { text: meta.source, metas: [meta] });
+        }
+        const items = [...pendingByText.values()];
+        for (let start = 0; start < items.length; start += 1) {
+          const group = [];
+          let size = 0;
+          while (start + group.length < items.length) {
+            const item = items[start + group.length];
+            const added = item.text.length + (group.length ? 12 : 0);
+            if (item.text.length > 1900) { group.push({ ...item, text: item.text.slice(0, 1900) }); break; }
+            if (group.length && size + added > UI_TRANSLATION_LIMIT) break;
+            group.push(item); size += added;
+          }
+          if (requestId !== siteTranslationRequest) return;
+          const values = await translateTextGroup(group, source, locale);
+          if (requestId !== siteTranslationRequest) return;
+          group.forEach((item, index) => {
+            writeTranslationCache(source, locale, item.text, values[index]);
+            item.metas.forEach(meta => setTargetValue(meta, values[index], locale));
+          });
+          start += group.length - 1;
+        }
+      }
+    }
+
+    function applyLanguagePreferenceToTools(locale) {
+      const ids = ["analysisLanguage", "documentLanguage", "dictateLanguage", "safeResponseLanguage", "stressLanguage"];
+      for (const id of ids) {
+        const control = document.getElementById(id);
+        if (control && [...control.options].some(option => option.value === locale)) control.value = locale;
+      }
+      const agentAudioLanguage = document.getElementById("language");
+      if (agentAudioLanguage) agentAudioLanguage.value = locale === "hi-IN" ? "hi" : "en";
+      const resultVoiceLanguage = document.getElementById("voiceLanguage");
+      if (resultVoiceLanguage) resultVoiceLanguage.value = ["en-IN", "hi-IN"].includes(locale) ? locale : "none";
+    }
+
+    async function applySiteLanguage(locale, { persist = true } = {}) {
+      if (!SITE_LANGUAGES.some(([code]) => code === locale)) return;
+      const requestId = ++siteTranslationRequest;
+      document.documentElement.lang = languageBase(locale);
+      if (persist) { try { localStorage.setItem("fcg-site-language", locale); } catch { /* Preference is optional. */ } }
+      siteLanguageStatus.textContent = locale === "en-IN" ? "English · all sections" : "Translating all sections…";
+      applyLanguagePreferenceToTools(locale);
+      if (locale === "en-IN") {
+        applyingSiteTranslation = true;
+        for (const meta of translationTargets) setTargetValue(meta, meta.source, locale);
+        applyingSiteTranslation = false;
+        siteLanguageStatus.textContent = "English · all sections";
+        siteTranslationBusy = false;
+        return;
+      }
+      siteTranslationBusy = true;
+      applyingSiteTranslation = true;
+      const targets = collectTranslationTargets(document.documentElement, locale);
+      applyingSiteTranslation = false;
+      try {
+        await translatePendingTargets(targets, locale, requestId);
+        if (requestId === siteTranslationRequest) siteLanguageStatus.textContent = `${siteLanguage.options[siteLanguage.selectedIndex].text} · translated`;
+      } catch (error) {
+        if (requestId === siteTranslationRequest) siteLanguageStatus.textContent = error instanceof Error ? `Translation unavailable: ${error.message}` : "Translation unavailable. Check your Sarvam API key.";
+      } finally {
+        if (requestId === siteTranslationRequest) siteTranslationBusy = false;
+      }
+    }
+
+    siteLanguage.addEventListener("change", () => applySiteLanguage(siteLanguage.value));
+    const savedSiteLanguage = (() => { try { return localStorage.getItem("fcg-site-language"); } catch { return null; } })();
+    if (SITE_LANGUAGES.some(([code]) => code === savedSiteLanguage)) siteLanguage.value = savedSiteLanguage;
+    function scheduleSiteTranslationRefresh(delay = 120) {
+      clearTimeout(siteTranslationTimer);
+      siteTranslationTimer = setTimeout(async () => {
+        if (siteTranslationBusy) { scheduleSiteTranslationRefresh(180); return; }
+        if (siteLanguage.value === "en-IN") return;
+        const requestId = siteTranslationRequest;
+        const targets = collectTranslationTargets(document.body, siteLanguage.value);
+        if (!targets.length) return;
+        siteTranslationBusy = true;
+        applyingSiteTranslation = true;
+        try {
+          await translatePendingTargets(targets, siteLanguage.value, requestId);
+        } catch (error) {
+          siteLanguageStatus.textContent = error instanceof Error ? `Some new text could not be translated: ${error.message}` : "Some new text could not be translated.";
+        } finally {
+          applyingSiteTranslation = false;
+          if (requestId === siteTranslationRequest) siteTranslationBusy = false;
+        }
+      }, delay);
+    }
+    const siteTextObserver = new MutationObserver(records => {
+      if (applyingSiteTranslation || siteLanguage.value === "en-IN") return;
+      const hasContentChanges = records.some(record => record.type === "characterData" || [...record.addedNodes].some(node => node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE));
+      if (hasContentChanges) scheduleSiteTranslationRefresh();
+    });
+    siteTextObserver.observe(document.body, { subtree: true, childList: true, characterData: true });
+    if (siteLanguage.value !== "en-IN") applySiteLanguage(siteLanguage.value, { persist: false });
+
+    const scenarios = {
+      parcel: {
+        name: "Fake parcel fee",
+        icon: "📦",
+        short: "A caller says your parcel is held and asks you to pay quickly.",
+        hint: "Think about whether you expected a fee, how much time you were given, and whether the caller discourages checking through an official channel.",
+        script: "Namaste. Your parcel is being held because a small delivery fee is pending. Pay within ten minutes using the link I am sending, or your package will be returned. Please do not call the courier office; I can resolve this now.",
+        flags: [
+          { label: "Unexpected payment request", keys: ["payment", "pay", "fee", "money", "transfer"], keysHi: ["भुगतान", "पैसे", "शुल्क", "फीस", "रकम"] },
+          { label: "Pressure to act quickly", keys: ["urgency", "urgent", "quickly", "ten minutes", "deadline", "pressure", "immediately"], keysHi: ["जल्दी", "दस मिनट", "तुरंत", "समय सीमा", "अभी"] },
+          { label: "Suspicious link or blocked verification", keys: ["link", "don't call", "do not call", "verify", "independent", "courier office"], keysHi: ["लिंक", "कॉल न करें", "फोन न करें", "जांच", "सत्यापित"] }
+        ]
+      },
+      bank: {
+        name: "Fake bank KYC call",
+        icon: "🏦",
+        short: "A caller threatens to freeze an account and asks for a code.",
+        hint: "Consider what sensitive information a genuine bank should ask for, and whether the caller is pressuring you to stay on the phone.",
+        script: "Your bank profile will be frozen today unless you verify your KYC now. Read me the code that just arrived on your phone. Do not hang up; I will stay and help you finish.",
+        flags: [
+          { label: "Threat of account closure", keys: ["frozen", "freeze", "account", "threat", "close"], keysHi: ["खाता बंद", "खाता फ्रीज", "बंद", "खाता"] },
+          { label: "Request for an OTP or verification code", keys: ["otp", "code", "password", "pin"], keysHi: ["ओटीपी", "कोड", "पासवर्ड", "पिन"] },
+          { label: "Pressure to stay on the call", keys: ["do not hang up", "don't hang up", "stay on", "pressure", "urgency", "urgent"], keysHi: ["फोन मत काटो", "कॉल पर", "दबाव", "तुरंत", "जल्दी"] }
+        ]
+      },
+      prize: {
+        name: "Fake prize fee",
+        icon: "🎁",
+        short: "A caller promises a prize but asks for money and secrecy first.",
+        hint: "Ask yourself whether you entered a contest, why a fee is required, and why the caller wants you to keep it secret or hurry.",
+        script: "You have won a smartphone. To release it, transfer a refundable registration fee today. Do not tell anyone yet; the offer expires soon.",
+        flags: [
+          { label: "Prize that was not expected", keys: ["won", "prize", "winner", "unexpected"], keysHi: ["इनाम", "पुरस्कार", "जीते", "जीता"] },
+          { label: "Upfront fee to receive the prize", keys: ["fee", "pay", "payment", "transfer", "money"], keysHi: ["फीस", "शुल्क", "भुगतान", "पैसे", "ट्रांसफर"] },
+          { label: "Urgency or secrecy", keys: ["today", "expires", "soon", "secret", "do not tell", "don't tell", "pressure"], keysHi: ["आज", "जल्दी", "समाप्त", "किसी को मत बताना", "गुप्त"] }
+        ]
+      }
+    };
+
+    const scenarioSelect = document.getElementById("scenario");
+    const languageSelect = document.getElementById("language");
+    const scriptEl = document.getElementById("script");
+    const scenarioName = document.getElementById("scenarioName");
+    const scenarioIcon = document.getElementById("scenarioIcon");
+    const scenarioShort = document.getElementById("scenarioShort");
+    const answerEl = document.getElementById("answer");
+    const resultEl = document.getElementById("result");
+    const player = document.getElementById("player");
+    const clipInput = document.getElementById("clip");
+    const audioStatus = document.getElementById("audioStatus");
+    const generationMeta = document.getElementById("generationMeta");
+    const reviewActions = document.getElementById("reviewActions");
+    const hintBox = document.getElementById("hintBox");
+    let clipUrl = null;
+    let completedRounds = 0;
+    let warningSignsFound = 0;
+    let roundCounted = false;
+
+    const GUEST_PROGRESS_KEY = "fraudcall-gym-guest-progress-v1";
+    const zeroProgress = () => ({ points: 0, streak: 0, best_streak: 0, rounds_completed: 0, correct_answers: 0 });
+    let gameProgress = zeroProgress();
+    let activeUser = null;
+    let selectedQuizAnswer = null;
+    let selectedListenAnswer = null;
+    let quizIndex = 0;
+    let quizLocked = false;
+    let listenLocked = false;
+    let authMode = "signup";
+    const quizQuestions = [
+      { id: "pressure", prompt: "A caller says your parcel will be returned in ten minutes and tells you not to call the courier. What is the safest response?", options: ["Pay quickly so the parcel is not lost.", "Pause and verify through the courier’s official contact details.", "Keep the caller on the line and send them your address again."], answer: 1 },
+      { id: "otp", prompt: "Someone claiming to be from your bank asks you to read out a one-time code. What should you do?", options: ["Do not share it; end the call and contact your bank using its official number.", "Share it if they know your account name.", "Send a screenshot of the message instead."], answer: 0 },
+      { id: "prize", prompt: "You are told you won a prize, but must transfer a fee today and keep it secret. What stands out?", options: ["The prize is guaranteed because the caller sounds confident.", "A small fee is normal for every prize.", "An unexpected prize, advance fee, and secrecy are warning signs."], answer: 2 },
+    ];
+    const listeningAnswers = [
+      "They discourage checking with the courier directly.",
+      "They ask for an OTP or verification code.",
+      "They promise a prize but ask for a fee and secrecy.",
+    ];
+    const escapeBranches = {
+      pay: {
+        first: "I’ll pay through the link so my parcel isn’t returned.",
+        caller: "The payment page is ready. It’s asking for the code sent to your phone. Read it to me so I can release the parcel.",
+        choices: ["Read the code to the caller.", "Stop the call. Never share a code; check the parcel in the official app or website."],
+        safe: 1,
+        signal: "The caller moved from an unexpected fee to asking for a one-time code.",
+      },
+      verify: {
+        first: "I’ll verify this using the courier’s official app or contact number.",
+        caller: "That will take too long. I can keep the parcel for ten minutes. Use my link and I’ll guide you through it.",
+        choices: ["Leave the call and check independently using the official app or number.", "Stay on the call and follow the link before time runs out."],
+        safe: 0,
+        signal: "The caller added urgency and pushed you away from independent verification.",
+      },
+      callback: {
+        first: "Give me the tracking reference. I’ll contact the courier myself.",
+        caller: "I can’t give you time to call anyone. This offer expires in two minutes; just use the link I sent.",
+        choices: ["End the call and contact the courier using details you find yourself.", "Continue with the caller so the parcel is not delayed."],
+        safe: 0,
+        signal: "The caller refused independent checking and increased the time pressure.",
+      },
+    };
+    const utcDay = () => new Date().toISOString().slice(0, 10);
+    function loadGuestProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(GUEST_PROGRESS_KEY) || "{}");
+        return { ...zeroProgress(), ...(saved.progress || {}) , awards: saved.day === utcDay() && Array.isArray(saved.awards) ? saved.awards : [] };
+      } catch { return { ...zeroProgress(), awards: [] }; }
+    }
+    function saveGuestProgress() {
+      try { localStorage.setItem(GUEST_PROGRESS_KEY, JSON.stringify({ day: utcDay(), progress: gameProgress, awards: gameProgress.awards || [] })); } catch { /* The game still works without local storage. */ }
+    }
+    function renderGameProgress() {
+      document.getElementById("gamePoints").textContent = String(gameProgress.points || 0);
+      document.getElementById("gameStreak").textContent = `${gameProgress.streak || 0} ✦`;
+      document.getElementById("gameBestStreak").textContent = String(gameProgress.best_streak || 0);
+      const thresholds = [0, 100, 250, 500, 1000];
+      const names = ["Starter", "Clue Finder", "Scam Spotter", "Call Defender", "Safety Champion"];
+      let level = 0;
+      for (let i = 1; i < thresholds.length; i += 1) if (gameProgress.points >= thresholds[i]) level = i;
+      const next = thresholds[level + 1] || thresholds[level] + 500;
+      const floor = thresholds[level];
+      const progress = Math.max(0, Math.min(100, ((gameProgress.points - floor) / (next - floor)) * 100));
+      document.getElementById("gameLevel").textContent = `${names[level]} · Level ${level + 1}`;
+      document.getElementById("xpLabel").textContent = `${gameProgress.points - floor} / ${next - floor} XP`;
+      document.getElementById("xpFill").style.width = `${progress}%`;
+      completedRounds = gameProgress.rounds_completed || 0;
+      updateProgress();
+    }
+    const achievementDefinitions = [
+      { id: "first-win", title: "First Safe Win", detail: "Complete a practice or listening round.", icon: "🛡️", key: "rounds_completed", target: 1 },
+      { id: "streak-three", title: "Three in a Row", detail: "Build a streak of 3 correct challenges.", icon: "🔥", key: "best_streak", target: 3 },
+      { id: "clue-finder", title: "Clue Finder", detail: "Collect 100 training points.", icon: "🔎", key: "points", target: 100 },
+      { id: "scam-spotter", title: "Scam Spotter", detail: "Collect 250 training points.", icon: "👁️", key: "points", target: 250 },
+      { id: "call-defender", title: "Call Defender", detail: "Collect 500 training points.", icon: "🏅", key: "points", target: 500 },
+      { id: "safety-champion", title: "Safety Champion", detail: "Collect 1,000 training points.", icon: "🏆", key: "points", target: 1000 },
+    ];
+    function showRewardDialog(reward = {}, previousProgress = gameProgress) {
+      if (!activeUser) return;
+      const progress = reward.progress || gameProgress;
+      const earned = Math.max(0, Number(reward.awarded) || 0);
+      const kindLabels = { quiz: "quick challenge", listening: "listening challenge", practice: "practice round", escape_room: "safe choice" };
+      const newlyUnlocked = achievementDefinitions.filter(item =>
+        (Number(previousProgress[item.key]) || 0) < item.target && (Number(progress[item.key]) || 0) >= item.target,
+      );
+      const heading = document.getElementById("rewardHeading");
+      const description = document.getElementById("rewardDescription");
+      const badgeNames = newlyUnlocked.map(item => item.title);
+      heading.textContent = earned ? (badgeNames.length ? "Achievement unlocked!" : "Great work — reward earned!") : "Your achievements";
+      description.textContent = earned
+        ? `${earned} points for your ${kindLabels[reward.kind] || "safe practice"}${badgeNames.length ? ` · New badge: ${badgeNames.join(", ")}` : ""}`
+        : "Your signed-in progress is saved here. Keep practising to unlock the next badge.";
+      document.getElementById("rewardPoints").textContent = earned ? `+${earned}` : `${Number(progress.points) || 0}`;
+      document.querySelector(".reward-banner-label").textContent = earned ? "Points earned" : "Your point total";
+      const thresholds = [0, 100, 250, 500, 1000];
+      const levelNames = ["Starter", "Clue Finder", "Scam Spotter", "Call Defender", "Safety Champion"];
+      let level = 0;
+      thresholds.forEach((threshold, index) => { if ((Number(progress.points) || 0) >= threshold) level = index; });
+      const floor = thresholds[level];
+      const next = thresholds[level + 1] || thresholds[level] + 500;
+      document.getElementById("rewardLevelProgress").textContent = `${Math.max(0, progress.points - floor)} / ${next - floor} XP · ${levelNames[level]} level ${level + 1}`;
+      document.getElementById("rewardTotalPoints").textContent = String(progress.points || 0);
+      document.getElementById("rewardCurrentStreak").textContent = `${progress.streak || 0} ✦`;
+      document.getElementById("rewardBestStreak").textContent = String(progress.best_streak || 0);
+      const unlockedCount = achievementDefinitions.filter(item => (Number(progress[item.key]) || 0) >= item.target).length;
+      document.getElementById("achievementCount").textContent = `${unlockedCount} / ${achievementDefinitions.length} unlocked`;
+      document.getElementById("achievementGrid").innerHTML = achievementDefinitions.map((item, index) => {
+        const value = Math.max(0, Number(progress[item.key]) || 0);
+        const ratio = Math.min(100, value / item.target * 100);
+        const unlocked = value >= item.target;
+        const isNew = newlyUnlocked.some(achievement => achievement.id === item.id);
+        const status = isNew ? "NEW · Unlocked" : unlocked ? "Unlocked" : `${value} / ${item.target}`;
+        return `<article class="achievement-card${unlocked ? " is-earned" : ""}${isNew ? " is-new" : ""}" style="animation-delay:${Math.min(index * 55, 275)}ms"><span class="achievement-icon" aria-hidden="true">${item.icon}</span><div class="achievement-copy"><strong>${item.title}</strong><small>${item.detail}</small><div class="achievement-meter" role="progressbar" aria-label="${item.title}" aria-valuemin="0" aria-valuemax="${item.target}" aria-valuenow="${Math.min(value, item.target)}" style="--achievement-progress:${ratio}%"><i></i></div><span class="achievement-status">${status}</span></div></article>`;
+      }).join("");
+      const coinRain = document.getElementById("rewardCoinRain");
+      coinRain.replaceChildren();
+      if (earned && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (let index = 0; index < 20; index += 1) {
+          const coin = document.createElement("span");
+          coin.className = "reward-coin";
+          coin.textContent = index % 4 === 0 ? "₹" : "★";
+          coin.style.setProperty("--coin-x", `${Math.random() * 96}%`);
+          coin.style.setProperty("--coin-delay", `${Math.random() * .8}s`);
+          coin.style.setProperty("--coin-drift", `${Math.round(Math.random() * 100 - 50)}px`);
+          coinRain.append(coin);
+        }
+      }
+      document.getElementById("rewardMedal").textContent = badgeNames.length ? "🏆" : "★";
+      const rewardDialog = document.getElementById("rewardDialog");
+      if (!rewardDialog.open) rewardDialog.showModal();
+    }
+    function updateAccountUI() {
+      const signedIn = Boolean(activeUser);
+      document.getElementById("accountName").hidden = !signedIn;
+      document.getElementById("accountName").textContent = signedIn ? `Hi, ${activeUser.name}` : "";
+      document.getElementById("loginButton").hidden = signedIn;
+      document.getElementById("signupButton").hidden = signedIn;
+      document.getElementById("logoutButton").hidden = !signedIn;
+      document.getElementById("showAchievements").hidden = !signedIn;
+      document.getElementById("saveNote").textContent = signedIn
+        ? `Progress saved to ${activeUser.email}. Correct answers earn points; streak bonuses grow with each correct challenge.`
+        : "Playing as a guest. Sign in to save your points and streak to an account.";
+    }
+    async function awardGame(payload, guestCorrect, guestBasePoints) {
+      if (activeUser) {
+        try {
+          const previousProgress = { ...gameProgress };
+          const response = await fetch("/api/game/award", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Could not save this answer.");
+          gameProgress = data.progress;
+          renderGameProgress();
+          if (data.correct && !data.already_awarded && Number(data.awarded) > 0) showRewardDialog({ ...data, kind: payload.kind }, previousProgress);
+          return data;
+        } catch (error) {
+          return { correct: guestCorrect, awarded: 0, error: error instanceof Error ? error.message : "Could not save progress." };
+        }
+      }
+      const activityId = payload.kind === "practice" || payload.kind === "listening" ? payload.scenario : payload.kind === "escape_room" ? payload.branch : payload.question_id;
+      const awardId = `${payload.kind}:${activityId}:${utcDay()}`;
+      gameProgress.awards ||= [];
+      if (guestCorrect && gameProgress.awards.includes(awardId)) {
+        return { correct: true, already_awarded: true, awarded: 0, progress: gameProgress };
+      }
+      let awarded = 0;
+      if (guestCorrect) {
+        gameProgress.streak += 1;
+        const streakBonus = Math.min(gameProgress.streak, 5) * 5;
+        awarded = guestBasePoints + streakBonus;
+        gameProgress.points += awarded;
+        gameProgress.best_streak = Math.max(gameProgress.best_streak, gameProgress.streak);
+        gameProgress.awards.push(awardId);
+        if (["practice", "listening", "escape_room"].includes(payload.kind)) gameProgress.rounds_completed += 1;
+        if (["quiz", "listening", "escape_room"].includes(payload.kind)) gameProgress.correct_answers += 1;
+      } else {
+        gameProgress.streak = 0;
+      }
+      saveGuestProgress();
+      renderGameProgress();
+      return { correct: guestCorrect, awarded, already_awarded: false, progress: gameProgress };
+    }
+    document.getElementById("showAchievements").addEventListener("click", () => showRewardDialog({ awarded: 0, progress: gameProgress }));
+    for (const closeButtonId of ["closeRewardDialog", "rewardDone"]) {
+      document.getElementById(closeButtonId).addEventListener("click", () => document.getElementById("rewardDialog").close());
+    }
+    document.getElementById("rewardDialog").addEventListener("click", event => {
+      if (event.target === event.currentTarget) event.currentTarget.close();
+    });
+    function renderQuiz() {
+      const question = quizQuestions[quizIndex];
+      selectedQuizAnswer = null;
+      quizLocked = false;
+      document.getElementById("quizQuestion").textContent = question.prompt;
+      document.getElementById("quizPointsTag").textContent = "+20 points";
+      document.getElementById("quizFeedback").textContent = "Pick one answer to begin.";
+      document.getElementById("quizFeedback").className = "quiz-feedback";
+      document.getElementById("submitQuiz").disabled = true;
+      document.getElementById("quizOptions").replaceChildren(...question.options.map((text, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "quiz-option";
+        button.setAttribute("aria-pressed", "false");
+        button.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + index)}</span><span></span>`;
+        button.lastElementChild.textContent = text;
+        button.addEventListener("click", () => {
+          if (quizLocked) return;
+          selectedQuizAnswer = index;
+          document.querySelectorAll("#quizOptions .quiz-option").forEach((option, i) => option.setAttribute("aria-pressed", String(i === index)));
+          document.getElementById("submitQuiz").disabled = false;
+          document.getElementById("quizFeedback").textContent = "Answer selected. Check it when you’re ready.";
+        });
+        return button;
+      }));
+    }
+    function renderListeningOptions() {
+      selectedListenAnswer = null;
+      listenLocked = false;
+      document.getElementById("submitListen").disabled = true;
+      document.getElementById("listenFeedback").textContent = "Play the clip, then choose one clue.";
+      document.getElementById("listenFeedback").className = "quiz-feedback";
+      document.getElementById("listenOptions").replaceChildren(...listeningAnswers.map((text, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "quiz-option";
+        button.setAttribute("aria-pressed", "false");
+        button.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + index)}</span><span></span>`;
+        button.lastElementChild.textContent = text;
+        button.addEventListener("click", () => {
+          if (listenLocked) return;
+          const player = document.getElementById("gamePlayer");
+          if (player.hidden || !player.src) {
+            document.getElementById("listenFeedback").textContent = "Create and listen to the short call first, then choose a clue.";
+            document.getElementById("listenFeedback").className = "quiz-feedback try-again";
+            return;
+          }
+          selectedListenAnswer = index;
+          document.querySelectorAll("#listenOptions .quiz-option").forEach((option, i) => option.setAttribute("aria-pressed", String(i === index)));
+          document.getElementById("submitListen").disabled = false;
+        });
+        return button;
+      }));
+    }
+    function showEscapeChoices(choices, onChoose) {
+      document.getElementById("escapeChoices").replaceChildren(...choices.map((text, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "escape-choice";
+        button.innerHTML = `<span class="escape-choice-mark">${String.fromCharCode(65 + index)}</span><span></span>`;
+        button.lastElementChild.textContent = text;
+        button.addEventListener("click", () => onChoose(index));
+        return button;
+      }));
+    }
+    function renderEscapeStart() {
+      document.getElementById("escapeStageLabel").textContent = "Incoming call";
+      document.getElementById("escapeProgress").textContent = "Your move · 1 of 2";
+      document.getElementById("escapeCallerText").textContent = "Your parcel is on hold. Pay a small delivery fee in the next ten minutes. Please don’t contact the courier office; I can sort it out here.";
+      document.getElementById("escapeOutcome").hidden = true;
+      document.getElementById("escapeOutcome").className = "escape-outcome";
+      document.getElementById("restartEscape").hidden = true;
+      showEscapeChoices([
+        escapeBranches.pay.first,
+        escapeBranches.verify.first,
+        escapeBranches.callback.first,
+      ], beginEscapeBranch);
+    }
+    function beginEscapeBranch(index) {
+      const branchId = ["pay", "verify", "callback"][index];
+      const branch = escapeBranches[branchId];
+      if (!branch) return;
+      document.getElementById("escapeStageLabel").textContent = "The caller responds";
+      document.getElementById("escapeProgress").textContent = "Your move · 2 of 2";
+      document.getElementById("escapeCallerText").textContent = branch.caller;
+      showEscapeChoices(branch.choices, selected => finishEscape(branchId, selected));
+    }
+    async function finishEscape(branchId, selected) {
+      const branch = escapeBranches[branchId];
+      const isSafe = selected === branch.safe;
+      document.querySelectorAll("#escapeChoices .escape-choice").forEach(button => { button.disabled = true; });
+      document.getElementById("escapeProgress").textContent = "Round complete";
+      document.getElementById("escapeStageLabel").textContent = "Review your choice";
+      const reward = await awardGame({ kind: "escape_room", branch: branchId, selected }, isSafe, 30);
+      const outcome = document.getElementById("escapeOutcome");
+      outcome.className = `escape-outcome${isSafe ? "" : " risky"}`;
+      const heading = isSafe ? "Good call. You took back control." : "Pause here. This choice follows the caller’s pressure.";
+      const guidance = isSafe
+        ? "Leave the caller’s link alone. If you’re concerned, open the courier app yourself or use a number from its official website."
+        : "No real payment or code was shared in this simulation. In a real situation, hang up, don’t enter details, and contact the courier through a source you find yourself.";
+      const rewardText = reward.error
+        ? `Your choice was ${isSafe ? "safe" : "risky"}. ${reward.error}`
+        : reward.already_awarded
+          ? "You already earned today’s points on this path. Try another route to practice."
+          : isSafe
+            ? `+${reward.awarded} points${reward.awarded > 30 ? " with a streak bonus" : ""}.`
+            : "No points this round. Try again and build a safer exit.";
+      outcome.innerHTML = `<h4>${heading}</h4><p>${escapeHtml(branch.signal)}</p><p>${escapeHtml(guidance)}</p><p class="escape-path">${escapeHtml(branch.first)} → ${escapeHtml(branch.choices[selected])}</p><p class="game-toast">${escapeHtml(rewardText)}</p>`;
+      outcome.hidden = false;
+      document.getElementById("restartEscape").hidden = false;
+      outcome.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    document.getElementById("restartEscape").addEventListener("click", renderEscapeStart);
+    renderEscapeStart();
+    renderQuiz();
+    renderListeningOptions();
+    gameProgress = loadGuestProgress();
+    renderGameProgress();
+    updateAccountUI();
+
+    const accountDialog = document.getElementById("accountDialog");
+    const accountStatus = document.getElementById("accountStatus");
+    function setAuthMode(mode) {
+      authMode = mode;
+      const signup = mode === "signup";
+      document.getElementById("showSignup").setAttribute("aria-pressed", String(signup));
+      document.getElementById("showLogin").setAttribute("aria-pressed", String(!signup));
+      document.getElementById("accountNameLabel").hidden = !signup;
+      document.getElementById("accountFullName").hidden = !signup;
+      document.getElementById("accountFullName").required = signup;
+      document.getElementById("accountPassword").autocomplete = signup ? "new-password" : "current-password";
+      document.getElementById("accountDialogHeading").textContent = signup ? "Save your progress" : "Welcome back";
+      document.getElementById("accountDialogCopy").textContent = signup ? "Create an account to save your points, streak, and completed rounds." : "Log in to continue your fraud-awareness training.";
+      document.getElementById("accountSubmit").textContent = signup ? "Create account" : "Log in";
+      accountStatus.textContent = "";
+      accountStatus.className = "";
+    }
+    function openAccount(mode) {
+      setAuthMode(mode);
+      accountDialog.showModal();
+      requestAnimationFrame(() => document.getElementById(mode === "signup" ? "accountFullName" : "accountEmail").focus());
+    }
+    document.getElementById("signupButton").addEventListener("click", () => openAccount("signup"));
+    document.getElementById("loginButton").addEventListener("click", () => openAccount("login"));
+    document.getElementById("showSignup").addEventListener("click", () => setAuthMode("signup"));
+    document.getElementById("showLogin").addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("closeAccountDialog").addEventListener("click", () => accountDialog.close());
+    accountDialog.addEventListener("click", event => { if (event.target === accountDialog) accountDialog.close(); });
+    document.getElementById("accountForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("accountSubmit");
+      button.disabled = true;
+      button.textContent = authMode === "signup" ? "Creating account…" : "Signing in…";
+      accountStatus.textContent = "";
+      accountStatus.className = "";
+      const requestBody = { email: document.getElementById("accountEmail").value.trim(), password: document.getElementById("accountPassword").value };
+      if (authMode === "signup") {
+        requestBody.name = document.getElementById("accountFullName").value.trim();
+        if (!activeUser) requestBody.guest_progress = gameProgress;
+      }
+      try {
+        const response = await fetch(`/api/auth/${authMode}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(requestBody) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not complete account request.");
+        activeUser = data.user;
+        gameProgress = data.progress;
+        renderGameProgress();
+        updateAccountUI();
+        accountDialog.close();
+        document.getElementById("accountForm").reset();
+      } catch (error) {
+        accountStatus.textContent = error instanceof Error ? error.message : "Could not connect to the local server.";
+        accountStatus.className = "error";
+      } finally {
+        button.disabled = false;
+        button.textContent = authMode === "signup" ? "Create account" : "Log in";
+      }
+    });
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      try { await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch { /* Clear this view even if offline. */ }
+      activeUser = null;
+      gameProgress = loadGuestProgress();
+      renderGameProgress();
+      updateAccountUI();
+    });
+    fetch("/api/auth/me").then(response => response.ok ? response.json() : null).then(data => {
+      if (!data?.user) return;
+      activeUser = data.user;
+      gameProgress = data.progress || zeroProgress();
+      renderGameProgress();
+      updateAccountUI();
+    }).catch(() => {});
+    document.getElementById("nextQuiz").addEventListener("click", () => {
+      quizIndex = (quizIndex + 1) % quizQuestions.length;
+      renderQuiz();
+    });
+    document.getElementById("submitQuiz").addEventListener("click", async () => {
+      if (selectedQuizAnswer === null || quizLocked) return;
+      const question = quizQuestions[quizIndex];
+      const button = document.getElementById("submitQuiz");
+      button.disabled = true;
+      const result = await awardGame({ kind: "quiz", question_id: question.id, selected: selectedQuizAnswer }, selectedQuizAnswer === question.answer, 20);
+      const feedback = document.getElementById("quizFeedback");
+      if (result.error) {
+        feedback.textContent = `${result.error} Your answer is still shown; try saving again after reconnecting.`;
+        feedback.className = "quiz-feedback try-again";
+        button.disabled = false;
+        return;
+      }
+      if (result.correct) {
+        quizLocked = true;
+        feedback.textContent = result.already_awarded ? "Correct! You already earned today’s points for this question." : `Correct! +${result.awarded} points${result.awarded > 20 ? " with a streak bonus" : ""}.`;
+        feedback.className = "quiz-feedback good";
+        document.getElementById("quizOptions").querySelectorAll(".quiz-option").forEach(option => { option.disabled = true; });
+      } else {
+        feedback.textContent = "Not quite. Read the choices again, then try another answer. Your streak starts over after a missed challenge.";
+        feedback.className = "quiz-feedback try-again";
+        button.disabled = true;
+      }
+    });
+    document.getElementById("gameScenario").addEventListener("change", () => {
+      const player = document.getElementById("gamePlayer");
+      player.pause();
+      player.removeAttribute("src");
+      player.hidden = true;
+      document.getElementById("gameAudioStatus").textContent = "Create a new short clip for this scenario.";
+      renderListeningOptions();
+    });
+    document.getElementById("generateGameClip").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      const scenario = document.getElementById("gameScenario").value;
+      button.disabled = true;
+      button.textContent = "Preparing the call…";
+      document.getElementById("gameAudioStatus").textContent = "Making a fictional practice recording. This can take a short moment.";
+      try {
+        const response = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenario, language: "en" }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not create the listening call.");
+        const player = document.getElementById("gamePlayer");
+        player.src = data.audio_url;
+        player.hidden = false;
+        player.load();
+        document.getElementById("gameAudioStatus").textContent = "Your fictional call is ready. Listen once, then choose the clue you heard.";
+        renderListeningOptions();
+      } catch (error) {
+        document.getElementById("gameAudioStatus").textContent = error instanceof Error ? error.message : "Could not create the listening call.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Create listening challenge";
+      }
+    });
+    document.getElementById("submitListen").addEventListener("click", async () => {
+      if (selectedListenAnswer === null || listenLocked) return;
+      const scenario = document.getElementById("gameScenario").value;
+      const correctAnswer = { parcel: 0, bank: 1, prize: 2 }[scenario];
+      const button = document.getElementById("submitListen");
+      button.disabled = true;
+      const result = await awardGame({ kind: "listening", scenario, selected: selectedListenAnswer }, selectedListenAnswer === correctAnswer, 15);
+      const feedback = document.getElementById("listenFeedback");
+      if (result.error) {
+        feedback.textContent = `${result.error} Try checking again when the connection is back.`;
+        feedback.className = "quiz-feedback try-again";
+        button.disabled = false;
+        return;
+      }
+      if (result.correct) {
+        listenLocked = true;
+        feedback.textContent = result.already_awarded ? "That’s right! You already earned today’s points for this call." : `Nice listening! +${result.awarded} points${result.awarded > 15 ? " with a streak bonus" : ""}.`;
+        feedback.className = "quiz-feedback good";
+        document.getElementById("listenOptions").querySelectorAll(".quiz-option").forEach(option => { option.disabled = true; });
+      } else {
+        feedback.textContent = "Not this clue. Listen once more and choose again; a missed challenge resets the streak.";
+        feedback.className = "quiz-feedback try-again";
+        button.disabled = true;
+      }
+    });
+
+    const modeStatus = document.getElementById("modeStatus");
+    const taskPanels = document.getElementById("taskPanels");
+    const labGrid = document.querySelector(".lab-grid");
+    const modeHelp = {
+      practice: "Step 1 of 3: choose a fictional call, then listen and answer when you’re ready.",
+      check: "Choose either a short WAV call recording or a message screenshot/PDF to review.",
+      lab: "Choose a fictional scenario and compare how Sarvam reviews its language version."
+    };
+    function setMode(mode, options = {}) {
+      if (!modeHelp[mode]) return;
+      document.querySelectorAll("[data-mode-choice]").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.modeChoice === mode));
+      });
+      document.querySelectorAll("[data-mode-panel]").forEach(panel => { panel.hidden = false; });
+      taskPanels.hidden = false;
+      labGrid.hidden = false;
+      modeStatus.textContent = modeHelp[mode];
+      if (options.scrollTo) {
+        requestAnimationFrame(() => options.scrollTo.scrollIntoView({ behavior: "smooth", block: "start" }));
+      } else if (options.scroll) {
+        const destination = document.querySelector(mode === "practice" ? "#practice" : mode === "check" ? "#analyze" : "#stressLab");
+        destination.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    document.querySelectorAll("[data-mode-choice]").forEach(button => {
+      button.addEventListener("click", () => setMode(button.dataset.modeChoice, { scroll: true }));
+    });
+    document.querySelectorAll("a[href^='#']").forEach(link => {
+      link.addEventListener("click", event => {
+        const target = document.querySelector(link.getAttribute("href"));
+        if (!target) return;
+        const panel = target.closest("[data-mode-panel]") || (target.matches("[data-mode-panel]") ? target : null);
+        if (!panel) return;
+        event.preventDefault();
+        const mode = panel.dataset.modePanel.split(/\s+/)[0];
+        setMode(mode, { scrollTo: target });
+        if (target.closest("details") && !target.closest("details").open) target.closest("details").open = true;
+        history.replaceState(null, "", link.getAttribute("href"));
+      });
+    });
+    setMode("practice");
+
+    for (const [id, item] of Object.entries(scenarios)) {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = item.name;
+      scenarioSelect.append(option);
+    }
+
+    function currentScenario() { return scenarios[scenarioSelect.value]; }
+    function updateProgress() {
+      document.getElementById("sessionRounds").textContent = `${completedRounds} ${completedRounds === 1 ? "round" : "rounds"} completed`;
+      document.getElementById("sessionScore").textContent = activeUser
+        ? `${gameProgress.correct_answers} challenges answered right`
+        : `${gameProgress.points} points · ${warningSignsFound} signs spotted`;
+    }
+    function setStep(active) {
+      ["stepListen", "stepAnswer", "stepReview"].forEach((id, index) => {
+        document.getElementById(id).classList.toggle("current", index === active);
+      });
+    }
+    function clearClip() {
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+      player.hidden = true;
+      clipInput.value = "";
+      if (clipUrl) { URL.revokeObjectURL(clipUrl); clipUrl = null; }
+      generationMeta.hidden = true;
+    }
+    function updateScenario() {
+      const item = currentScenario();
+      scenarioName.textContent = item.name;
+      scenarioIcon.textContent = item.icon;
+      scriptEl.textContent = item.script;
+      scenarioShort.textContent = item.short;
+      answerEl.value = "";
+      resultEl.classList.remove("show");
+      resultEl.textContent = "";
+      reviewActions.hidden = true;
+      hintBox.hidden = true;
+      document.getElementById("hintToggle").setAttribute("aria-expanded", "false");
+      document.getElementById("hintToggle").textContent = "Need a hint?";
+      roundCounted = false;
+      clearClip();
+      audioStatus.textContent = "Generate a clip when you’re ready.";
+      setStep(0);
+    }
+    scenarioSelect.addEventListener("change", updateScenario);
+    languageSelect.addEventListener("change", updateScenario);
+    updateScenario();
+    updateProgress();
+
+    const analysisFile = document.getElementById("analysisFile");
+    const analyzeButton = document.getElementById("analyzeAudio");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const analysisResult = document.getElementById("analysisResult");
+    let selectedAnalysisFile = null;
+    const analysisCertainty = document.getElementById("analysisCertainty");
+    document.querySelectorAll('input[name="userRisk"]').forEach(input => input.addEventListener("change", () => { analysisCertainty.disabled = false; }));
+    analysisFile.addEventListener("change", async () => {
+      selectedAnalysisFile = analysisFile.files && analysisFile.files[0];
+      analyzeButton.disabled = true;
+      analysisResult.classList.remove("show");
+      document.querySelectorAll('input[name="userRisk"]').forEach(input => { input.checked = false; });
+      analysisCertainty.value = "guess";
+      analysisCertainty.disabled = true;
+      if (!selectedAnalysisFile) { uploadStatus.textContent = "Select a WAV recording. It must be 30 seconds or shorter."; return; }
+      if (selectedAnalysisFile.size > 10 * 1024 * 1024) {
+        uploadStatus.textContent = "This file is over 10 MB. Choose a smaller WAV.";
+        selectedAnalysisFile = null;
+        return;
+      }
+      const probe = new Audio();
+      const probeUrl = URL.createObjectURL(selectedAnalysisFile);
+      probe.preload = "metadata";
+      probe.onloadedmetadata = () => {
+        URL.revokeObjectURL(probeUrl);
+        if (!Number.isFinite(probe.duration) || probe.duration > 30) {
+          uploadStatus.textContent = "This clip is longer than 30 seconds or its duration could not be read. Choose a short WAV.";
+          selectedAnalysisFile = null;
+          return;
+        }
+        uploadStatus.textContent = `${selectedAnalysisFile.name} · ${probe.duration.toFixed(1)} seconds · ready to analyze`;
+        analyzeButton.disabled = false;
+      };
+      probe.onerror = () => {
+        URL.revokeObjectURL(probeUrl);
+        uploadStatus.textContent = "The WAV duration could not be read. Choose another standard WAV file.";
+        selectedAnalysisFile = null;
+      };
+      probe.src = probeUrl;
+    });
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]);
+    }
+    function transcriptMoments(transcript) {
+      const parts = String(transcript || "").match(/[^.!?।！？]+[.!?।！？]*/gu) || [];
+      const clean = parts.map(part => part.trim()).filter(Boolean);
+      return clean.length ? clean : (String(transcript || "").trim() ? [String(transcript).trim()] : []);
+    }
+    function renderTranscriptReview(transcript, detectedLanguage = "en-IN") {
+      const list = document.getElementById("transcriptMoments");
+      const summary = document.getElementById("timelineSummary");
+      list.dataset.translationSource = detectedLanguage;
+      const moments = transcriptMoments(transcript);
+      const marked = new Set();
+      function updateSummary() {
+        if (!marked.size) {
+          summary.textContent = "Tap a line that made you pause. Your marks are private to this page and aren’t treated as a verdict.";
+          return;
+        }
+        const indexes = [...marked].sort((a, b) => a - b);
+        summary.replaceChildren();
+        const title = document.createElement("p");
+        title.textContent = `${indexes.length} ${indexes.length === 1 ? "moment" : "moments"} marked for your review:`;
+        const list = document.createElement("ol");
+        indexes.forEach(index => {
+          const item = document.createElement("li");
+          item.textContent = moments[index];
+          list.append(item);
+        });
+        summary.append(title, list);
+      }
+      list.replaceChildren(...moments.map((moment, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "timeline-moment";
+        button.setAttribute("aria-pressed", "false");
+        const number = document.createElement("span");
+        number.className = "timeline-index";
+        number.textContent = String(index + 1).padStart(2, "0");
+        const copy = document.createElement("span");
+        copy.className = "timeline-copy";
+        copy.textContent = moment;
+        const action = document.createElement("span");
+        action.className = "timeline-action";
+        action.textContent = "Mark this line";
+        button.append(number, copy, action);
+        button.addEventListener("click", () => {
+          if (marked.has(index)) marked.delete(index); else marked.add(index);
+          const isMarked = marked.has(index);
+          button.setAttribute("aria-pressed", String(isMarked));
+          action.textContent = isMarked ? "Marked · undo" : "Mark this line";
+          updateSummary();
+        });
+        return button;
+      }));
+      updateSummary();
+    }
+    function renderConfidenceComparison(impression, certainty, modelRisk) {
+      const userLabels = { low: "Seems okay", unsure: "Not sure", high: "Seems suspicious" };
+      const certaintyLabels = { guess: "Just a guess", fairly: "Fairly sure", very: "Very sure" };
+      const modelLabel = modelRisk === "fraud" ? "Potential fraud signs" : "No clear fraud indicators";
+      let comparison;
+      if (!impression) {
+        comparison = "You skipped the first impression. That’s okay—use the transcript moments below to explore what stood out.";
+      } else if (impression === "unsure") {
+        comparison = "You chose not to make a quick call. Compare the transcript moments and explanation, then verify through an official source if needed.";
+      } else {
+        const matched = (impression === "high") === (modelRisk === "fraud");
+        comparison = matched
+          ? "Your first impression lines up with this model result. The transcript and evidence still matter; this result is an assistive signal."
+          : "Your first impression differs from this model result. That is a useful moment to compare the wording and warning signs; either assessment can miss context.";
+      }
+      const userLabel = impression ? userLabels[impression] : "Skipped";
+      const sureLabel = impression ? certaintyLabels[certainty] : "No confidence rating";
+      return `<section class="confidence-result" aria-labelledby="confidenceReviewHeading"><h4 id="confidenceReviewHeading">Your impression and the review</h4><div class="confidence-pair"><div class="confidence-cell"><span>Your first impression</span><strong>${escapeHtml(userLabel)}</strong><small>${escapeHtml(sureLabel)}</small></div><div class="confidence-cell"><span>Model review</span><strong>${escapeHtml(modelLabel)}</strong><small>Based on the transcript words</small></div></div><p class="confidence-explanation">${escapeHtml(comparison)}</p></section>`;
+    }
+    analyzeButton.addEventListener("click", async () => {
+      if (!selectedAnalysisFile) return;
+      const learnerImpression = document.querySelector('input[name="userRisk"]:checked')?.value || null;
+      const learnerCertainty = analysisCertainty.value;
+      analyzeButton.disabled = true;
+      analyzeButton.textContent = "Analyzing…";
+      uploadStatus.textContent = "Transcribing and checking the call. This can take a little while.";
+      analysisResult.classList.remove("show");
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const audioBase64 = String(reader.result).split(",")[1];
+          const analysisUiLanguage = siteLanguage.value;
+          const response = await fetch("/api/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ audio_base64: audioBase64, language_code: document.getElementById("analysisLanguage").value, voice_language: document.getElementById("voiceLanguage").value, ui_language_code: analysisUiLanguage })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Audio analysis failed.");
+          const probs = Object.entries(data.probabilities || {}).map(([key, value]) => `<li>${key === "fraud" ? "Potential fraud call" : "No clear fraud indicators"}: ${Math.round(Number(value) * 100)}%</li>`).join("");
+          analysisResult.innerHTML = `<div class="result-top"><span class="result-mark">!</span><div><h3>Call assessment: ${data.risk === "fraud" ? "Potential fraud call" : "No clear fraud indicators"}</h3><p>Prism probabilities</p></div></div><strong>Detected language:</strong> ${escapeHtml(data.detected_language || "Unknown")}${renderConfidenceComparison(learnerImpression, learnerCertainty, data.risk)}<section class="transcript-review" aria-labelledby="transcriptReviewHeading"><div class="transcript-review-head"><div><h4 id="transcriptReviewHeading">Transcript moments</h4><p>Read in order and tap any line that made you pause.</p></div><span class="number-tag">Your notes</span></div><div id="transcriptMoments" class="timeline-list" role="group" aria-label="Transcript lines to review"></div><div id="timelineSummary" class="timeline-summary" role="status" aria-live="polite"></div></section><p><strong>Risk probabilities</strong></p><ul class="result-list">${probs}</ul><p><strong>Why it may be suspicious</strong></p><p data-translation-source="${escapeHtml(analysisUiLanguage)}">${escapeHtml(data.explanation)}</p><p class="subtle">Voice origin: unverified. This analysis does not determine whether the speaker is human or AI.</p>`;
+          renderTranscriptReview(data.transcript, data.detected_language || "en-IN");
+          if (data.speech_audio_url) analysisResult.innerHTML += `<audio controls src="${escapeHtml(data.speech_audio_url)}" aria-label="Spoken analysis result"></audio>`;
+          if (data.voice_note) analysisResult.innerHTML += `<p class="subtle">${escapeHtml(data.voice_note)}</p>`;
+          analysisResult.classList.add("show");
+          uploadStatus.textContent = "Analysis complete. Treat this as an assistive signal and review the transcript.";
+        } catch (error) {
+          uploadStatus.textContent = error.message;
+        } finally {
+          analyzeButton.disabled = false;
+          analyzeButton.textContent = "Analyze audio";
+        }
+      };
+      reader.onerror = () => {
+        uploadStatus.textContent = "Could not read this file. Please choose the WAV again.";
+        analyzeButton.disabled = false;
+        analyzeButton.textContent = "Analyze audio";
+      };
+      reader.readAsDataURL(selectedAnalysisFile);
+    });
+
+    clipInput.addEventListener("change", () => {
+      const file = clipInput.files && clipInput.files[0];
+      if (!file) return;
+      if (clipUrl) URL.revokeObjectURL(clipUrl);
+      clipUrl = URL.createObjectURL(file);
+      player.src = clipUrl;
+      player.hidden = false;
+      audioStatus.textContent = `Loaded ${file.name}`;
+      setStep(0);
+    });
+
+    document.getElementById("generate").addEventListener("click", async () => {
+      const button = document.getElementById("generate");
+      button.disabled = true;
+      button.textContent = "Creating your clip…";
+      audioStatus.textContent = "Generating the selected fictional scenario. This can take a little while.";
+      generationMeta.hidden = true;
+      clearClip();
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 100000);
+      try {
+        const response = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({ scenario: scenarioSelect.value, language: languageSelect.value })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Clip generation failed.");
+        player.src = data.audio_url;
+        player.hidden = false;
+        player.load();
+        audioStatus.textContent = `Your ${currentScenario().name} clip is ready. Press play when you’re ready.`;
+        generationMeta.textContent = data.warnings?.length ? `Sarvam note: ${data.warnings.join("; ")}` : "Generated with Sarvam AI.";
+        generationMeta.hidden = false;
+        setStep(1);
+      } catch (error) {
+        audioStatus.textContent = error.name === "AbortError" ? "This request took too long. Please try generating the clip again." : error.message;
+      } finally {
+        clearTimeout(timeoutId);
+        button.disabled = false;
+        button.textContent = "Generate clip with Sarvam";
+      }
+    });
+
+    document.getElementById("copyScript").addEventListener("click", async () => {
+      const copyStatus = document.getElementById("copyStatus");
+      try {
+        await navigator.clipboard.writeText(currentScenario().script);
+        copyStatus.textContent = "Source script copied.";
+      } catch {
+        copyStatus.textContent = "Clipboard access isn’t available here. Select and copy the script above.";
+      }
+    });
+
+    document.getElementById("hintToggle").addEventListener("click", event => {
+      const button = event.currentTarget;
+      const showing = hintBox.hidden;
+      hintBox.textContent = currentScenario().hint;
+      hintBox.hidden = !showing;
+      button.setAttribute("aria-expanded", String(showing));
+      button.textContent = showing ? "Hide hint" : "Need a hint?";
+    });
+
+    document.getElementById("check").addEventListener("click", async () => {
+      const answer = answerEl.value.trim().toLocaleLowerCase();
+      if (!answer) {
+        answerEl.focus();
+        resultEl.innerHTML = '<div class="result-top"><span class="result-mark">!</span><div><h3>Add a clue first</h3><p>Write one thing that felt unusual or press “Need a hint?”.</p></div></div>';
+        resultEl.classList.add("show");
+        setStep(1);
+        return;
+      }
+
+      const item = currentScenario();
+      const found = item.flags.filter(flag => [...(flag.keys || []), ...(flag.keysHi || [])].some(key => answer.includes(key)));
+      const missed = item.flags.filter(flag => !found.includes(flag));
+      const headline = found.length === item.flags.length ? "Excellent spotting!" : found.length ? "Good catch — keep looking." : "A good start. Here’s what to notice.";
+      const message = found.length === item.flags.length ? "You caught every warning sign in this round." : `You spotted ${found.length} of ${item.flags.length} warning signs.`;
+      resultEl.innerHTML = `<div class="result-top"><span class="result-mark">${found.length === item.flags.length ? "✓" : "i"}</span><div><h3>${headline}</h3><p>${message}</p></div></div>`;
+      if (found.length) resultEl.innerHTML += `<strong class="success">You noticed</strong><ul class="result-list">${found.map(flag => `<li>${flag.label}</li>`).join("")}</ul>`;
+      if (missed.length) resultEl.innerHTML += `<p class="missed-head">Also watch for</p><ul class="result-list">${missed.map(flag => `<li>${flag.label}</li>`).join("")}</ul>`;
+      if (!roundCounted) {
+        completedRounds += 1;
+        warningSignsFound += found.length;
+        roundCounted = true;
+        updateProgress();
+      }
+      const reward = await awardGame(
+        { kind: "practice", scenario: scenarioSelect.value, answer: answerEl.value.trim() },
+        found.length === item.flags.length,
+        50,
+      );
+      const rewardMessage = reward.error
+        ? reward.error
+        : reward.already_awarded
+          ? "You already earned today’s points for this call. Try another scenario to build your streak."
+          : reward.correct
+            ? `Correct! You earned ${reward.awarded} points${reward.awarded > 50 ? " including a streak bonus" : ""}.`
+            : "Find all three warning signs to earn 50 points. Try again with another clue.";
+      resultEl.innerHTML += `<p class="game-toast">${escapeHtml(rewardMessage)}</p>`;
+      resultEl.classList.add("show");
+      reviewActions.hidden = false;
+      setStep(2);
+    });
+
+    document.getElementById("replay").addEventListener("click", () => {
+      if (!player.src) {
+        audioStatus.textContent = "Generate or load this scenario’s audio first.";
+        return;
+      }
+      player.currentTime = 0;
+      player.play().catch(() => { audioStatus.textContent = "Press play on the audio controls to replay the call."; });
+    });
+
+    function chooseNextScenario() {
+      const ids = Object.keys(scenarios).filter(id => id !== scenarioSelect.value);
+      scenarioSelect.value = ids[Math.floor(Math.random() * ids.length)];
+      updateScenario();
+      document.getElementById("scenarioHeading").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    document.getElementById("next").addEventListener("click", chooseNextScenario);
+    document.getElementById("surprise").addEventListener("click", chooseNextScenario);
+
+    const stressScenario = document.getElementById("stressScenario");
+    for (const [id, item] of Object.entries(scenarios)) {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = item.name;
+      stressScenario.append(option);
+    }
+    const stressStatus = document.getElementById("stressStatus");
+    const stressResult = document.getElementById("stressResult");
+    const stressButton = document.getElementById("runStressTest");
+    const reportButton = document.getElementById("copyBetaReport");
+    let lastBetaReport = "";
+
+    function renderPrism(prism) {
+      if (!prism) return "";
+      return `<div class="metric-grid">${Object.entries(prism).map(([key, answer]) => {
+        const label = key.replaceAll("_", " ");
+        if (answer.choice) {
+          const probabilities = Object.entries(answer.probabilities || {}).map(([choice, probability]) => `${escapeHtml(choice.replaceAll("_", " "))} ${Math.round(Number(probability) * 100)}%`).join(" · ");
+          return `<div class="metric"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(answer.choice.replaceAll("_", " "))}${probabilities ? `<br>${probabilities}` : ""}</span></div>`;
+        }
+        return `<div class="metric"><strong>${escapeHtml(label)}</strong><span>${answer.noul == null ? "No score" : `${Math.round(Number(answer.noul) * 100)}% yes`}</span></div>`;
+      }).join("")}</div>`;
+    }
+
+    stressButton.addEventListener("click", async () => {
+      stressButton.disabled = true;
+      stressButton.textContent = "Running model checks…";
+      stressStatus.textContent = "Mayura is preparing the language version; 105B and Prism will compare the warning signs.";
+      stressResult.classList.remove("show");
+      try {
+        const response = await fetch("/api/stress-test", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scenario: stressScenario.value, language_code: document.getElementById("stressLanguage").value, include_token_factory: document.getElementById("includeTokenFactory").checked }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Stress test failed.");
+        const audio = data.results.map(item => `<article><strong>${escapeHtml(item.language)} · Bulbul v4 Flash → Saaras v4</strong><p><b>Script:</b> <span data-translation-source="${escapeHtml(item.language_code)}">${escapeHtml(item.script)}</span></p><p><b>Saaras heard:</b> <span data-translation-source="${escapeHtml(item.language_code)}">${escapeHtml(item.transcript || "No transcript returned.")}</span></p><p><b>Translated back:</b> <span data-translation-source="en-IN">${escapeHtml(item.english_transcript || "No translation returned.")}</span></p><audio controls preload="none" src="${escapeHtml(item.audio_url)}" aria-label="${escapeHtml(item.language)} fictional scenario"></audio></article>`).join("");
+        const comparison = data.benchmark ? `<h4>Token Factory comparison · ${escapeHtml(data.benchmark.model)}</h4><p>${escapeHtml(data.benchmark.review)}</p>` : data.benchmark_error ? `<p class="lab-note">${escapeHtml(data.benchmark_error)}</p>` : "";
+        stressResult.innerHTML = `<div class="result-top"><span class="result-mark">↔</span><div><h3>Language comparison is ready</h3><p>Same fictional scenario · English and ${escapeHtml(data.results.at(-1).language)}</p></div></div><div class="lab-audio">${audio}</div><h4>105B language review</h4><p>${escapeHtml(data.review)}</p><h4>Prism warning-sign scores</h4>${renderPrism(data.prism)}${comparison}<p class="lab-note">Scores describe the fictional script text. They are practice signals, not a verdict about a real call.</p>`;
+        stressResult.classList.add("show");
+        const reportRows = data.results.map(item => `${item.language}\nScript: ${item.script}\nSaaras heard: ${item.transcript}\nTranslated back: ${item.english_transcript}`).join("\n\n");
+        lastBetaReport = `FraudCall Gym beta run\nScenario: ${scenarios[data.scenario].name}\n\nLanguage versions\n${reportRows}\n\nSarvam 105B review\n${data.review}\n\nPrism output\n${JSON.stringify(data.prism, null, 2)}${data.benchmark ? `\n\n${data.benchmark.model} comparison\n${data.benchmark.review}` : ""}`;
+        reportButton.disabled = false;
+        stressStatus.textContent = "Completed. Review the audio and compare model feedback before sharing the report.";
+      } catch (error) {
+        stressStatus.textContent = error instanceof Error ? error.message : "Stress test failed.";
+      } finally {
+        stressButton.disabled = false;
+        stressButton.textContent = "Run language stress test";
+      }
+    });
+
+    reportButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastBetaReport);
+        stressStatus.textContent = "Beta report copied. Paste it into Cowork or your tester notes.";
+      } catch {
+        stressStatus.textContent = "Clipboard access is unavailable. Select the results above and copy them into Cowork.";
+      }
+    });
+
+    const messageFile = document.getElementById("messageFile");
+    const documentConsent = document.getElementById("documentConsent");
+    const scanMessage = document.getElementById("scanMessage");
+    const documentStatus = document.getElementById("documentStatus");
+    const documentResult = document.getElementById("documentResult");
+    function updateDocumentReady() { scanMessage.disabled = !(messageFile.files?.[0] && documentConsent.checked); }
+    messageFile.addEventListener("change", () => {
+      const file = messageFile.files?.[0];
+      documentResult.classList.remove("show");
+      if (!file) { documentStatus.textContent = "Choose a screenshot or PDF to continue."; updateDocumentReady(); return; }
+      if (file.size > 10 * 1024 * 1024) {
+        messageFile.value = "";
+        documentStatus.textContent = "This file is over 10 MB. Choose a smaller screenshot or PDF.";
+      } else documentStatus.textContent = `${file.name} selected. Check the consent box to send it for processing.`;
+      updateDocumentReady();
+    });
+    documentConsent.addEventListener("change", updateDocumentReady);
+    function documentMimeType(file) {
+      if (file.type) return file.type;
+      const extension = file.name.toLowerCase().split(".").pop();
+      return ({ pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", tif: "image/tiff", tiff: "image/tiff" })[extension] || "";
+    }
+    scanMessage.addEventListener("click", async () => {
+      const file = messageFile.files?.[0];
+      if (!file || !documentConsent.checked) return;
+      scanMessage.disabled = true;
+      scanMessage.textContent = "Extracting and reviewing…";
+      documentStatus.textContent = "Sarvam Vision is extracting the document text; 105B and Prism will review it.";
+      documentResult.classList.remove("show");
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("Could not read this file."));
+          reader.readAsDataURL(file);
+        });
+        const documentSourceLanguage = document.getElementById("documentLanguage").value;
+        const response = await fetch("/api/document", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: file.name, mime_type: documentMimeType(file), file_base64: String(dataUrl).split(",")[1], language_code: document.getElementById("documentLanguage").value }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Document review failed.");
+        documentResult.innerHTML = `<div class="result-top"><span class="result-mark">▤</span><div><h3>Text extracted and reviewed</h3><p>Document AI status: ${escapeHtml(data.job_status)}</p></div></div><h4>Extracted text</h4><pre data-translation-source="${escapeHtml(documentSourceLanguage === "unknown" ? siteLanguage.value : documentSourceLanguage)}">${escapeHtml(data.text)}</pre><h4>105B review</h4><p>${escapeHtml(data.review)}</p><h4>Prism scores</h4>${renderPrism(data.prism)}<p class="lab-note">This is an assistive review. Verify messages using contact details from an official source.</p>`;
+        documentResult.classList.add("show");
+        documentStatus.textContent = "Review complete. The file was processed by Sarvam and was not saved by this app.";
+      } catch (error) {
+        documentStatus.textContent = error instanceof Error ? error.message : "Document review failed.";
+      } finally {
+        scanMessage.textContent = "Extract and review message";
+        updateDocumentReady();
+      }
+    });
+
+    const dictateConsent = document.getElementById("dictateConsent");
+    const startReflection = document.getElementById("startReflection");
+    const stopReflection = document.getElementById("stopReflection");
+    const dictateStatus = document.getElementById("dictateStatus");
+    let reflectionRecorder = null;
+    let reflectionStream = null;
+    let reflectionParts = [];
+    let reflectionTimeout = null;
+    dictateConsent.addEventListener("change", () => { startReflection.disabled = !dictateConsent.checked || !!reflectionRecorder; });
+    startReflection.addEventListener("click", async () => {
+      if (!dictateConsent.checked) return;
+      try {
+        reflectionStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        reflectionParts = [];
+        reflectionRecorder = new MediaRecorder(reflectionStream);
+        reflectionRecorder.ondataavailable = event => { if (event.data.size) reflectionParts.push(event.data); };
+        reflectionRecorder.onstop = async () => {
+          clearTimeout(reflectionTimeout);
+          reflectionStream?.getTracks().forEach(track => track.stop());
+          reflectionStream = null;
+          const blob = new Blob(reflectionParts, { type: reflectionRecorder?.mimeType || "audio/webm" });
+          reflectionRecorder = null;
+          startReflection.disabled = !dictateConsent.checked;
+          stopReflection.disabled = true;
+          if (!blob.size) { dictateStatus.textContent = "No audio was captured. Try again."; return; }
+          dictateStatus.textContent = "Dictate is turning your reflection into clean text…";
+          try {
+            const dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(new Error("Could not read the recording."));
+              reader.readAsDataURL(blob);
+            });
+            const response = await fetch("/api/dictate", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ audio_base64: String(dataUrl).split(",")[1], language_code: document.getElementById("dictateLanguage").value }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Dictation failed.");
+            answerEl.value = data.text || "";
+            dictateStatus.textContent = data.degraded ? `Dictation returned a raw transcript (${data.degraded}).` : "Reflection added to your answer. You can edit it before checking.";
+            answerEl.focus();
+          } catch (error) {
+            dictateStatus.textContent = error instanceof Error ? error.message : "Dictation failed.";
+          }
+        };
+        reflectionRecorder.start();
+        startReflection.disabled = true;
+        stopReflection.disabled = false;
+        dictateStatus.textContent = "Recording… keep it under 30 seconds and avoid real personal or banking details.";
+        reflectionTimeout = setTimeout(() => reflectionRecorder?.stop(), 30000);
+      } catch (error) {
+        dictateStatus.textContent = error instanceof Error ? error.message : "Microphone access is unavailable.";
+      }
+    });
+    stopReflection.addEventListener("click", () => reflectionRecorder?.stop());
+
+    const safeResponseConsent = document.getElementById("safeResponseConsent");
+    const safeResponseLanguage = document.getElementById("safeResponseLanguage");
+    const startSafeResponse = document.getElementById("startSafeResponse");
+    const stopSafeResponse = document.getElementById("stopSafeResponse");
+    const safeResponseTimer = document.getElementById("safeResponseTimer");
+    const safeResponseStatus = document.getElementById("safeResponseStatus");
+    const safeResponseText = document.getElementById("safeResponseText");
+    const safeCoachConsent = document.getElementById("safeCoachConsent");
+    const reviewSafeResponse = document.getElementById("reviewSafeResponse");
+    const safeResponseFeedback = document.getElementById("safeResponseFeedback");
+    let safeRecorder = null;
+    let safeStream = null;
+    let safeParts = [];
+    let safeTimer = null;
+    let safeSecondsLeft = 30;
+    const updateSafeReviewReady = () => {
+      reviewSafeResponse.disabled = !safeCoachConsent.checked || !safeResponseText.value.trim();
+    };
+    safeResponseConsent.addEventListener("change", () => {
+      startSafeResponse.disabled = !safeResponseConsent.checked || !!safeRecorder;
+      if (!safeResponseConsent.checked) safeResponseStatus.textContent = "Recording is off until you choose the Dictate consent above.";
+    });
+    safeResponseText.addEventListener("input", updateSafeReviewReady);
+    safeCoachConsent.addEventListener("change", updateSafeReviewReady);
+    startSafeResponse.addEventListener("click", async () => {
+      if (!safeResponseConsent.checked || safeRecorder) return;
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        safeResponseStatus.textContent = "This browser does not support microphone recording. Try a current version of Chrome or Edge.";
+        return;
+      }
+      try {
+        safeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        safeParts = [];
+        safeResponseText.value = "";
+        safeResponseText.disabled = true;
+        safeCoachConsent.checked = false;
+        safeCoachConsent.disabled = true;
+        reviewSafeResponse.disabled = true;
+        safeResponseFeedback.hidden = true;
+        safeRecorder = new MediaRecorder(safeStream);
+        safeRecorder.ondataavailable = event => { if (event.data.size) safeParts.push(event.data); };
+        safeRecorder.onstop = async () => {
+          clearInterval(safeTimer);
+          safeStream?.getTracks().forEach(track => track.stop());
+          safeStream = null;
+          const recorder = safeRecorder;
+          const blob = new Blob(safeParts, { type: recorder?.mimeType || "audio/webm" });
+          safeRecorder = null;
+          startSafeResponse.disabled = !safeResponseConsent.checked;
+          stopSafeResponse.disabled = true;
+          safeResponseTimer.textContent = "Recording finished";
+          if (!blob.size) { safeResponseStatus.textContent = "No audio was captured. Please try again."; return; }
+          safeResponseStatus.textContent = "Sending the recording to Sarvam Dictate for transcription…";
+          try {
+            const dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(new Error("Could not read the recording."));
+              reader.readAsDataURL(blob);
+            });
+            const response = await fetch("/api/dictate", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ audio_base64: String(dataUrl).split(",")[1], language_code: safeResponseLanguage.value }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Dictation failed.");
+            safeResponseText.value = data.text || "";
+            safeResponseText.disabled = false;
+            safeCoachConsent.disabled = !safeResponseText.value.trim();
+            safeResponseStatus.textContent = safeResponseText.value.trim()
+              ? "Transcript ready. It stays in this page; edit it, then opt in separately if you want 105B feedback."
+              : "Dictate did not return text. You can try recording again.";
+            updateSafeReviewReady();
+            safeResponseText.focus();
+          } catch (error) {
+            safeResponseStatus.textContent = error instanceof Error ? error.message : "Dictation failed.";
+          }
+        };
+        safeRecorder.start();
+        startSafeResponse.disabled = true;
+        stopSafeResponse.disabled = false;
+        safeSecondsLeft = 30;
+        safeResponseTimer.textContent = `${safeSecondsLeft} sec left`;
+        safeResponseStatus.textContent = "Recording… practice only. Do not say a real code, password, phone number, or banking detail.";
+        safeTimer = setInterval(() => {
+          safeSecondsLeft -= 1;
+          safeResponseTimer.textContent = `${Math.max(safeSecondsLeft, 0)} sec left`;
+          if (safeSecondsLeft <= 0 && safeRecorder?.state === "recording") safeRecorder.stop();
+        }, 1000);
+      } catch (error) {
+        safeStream?.getTracks().forEach(track => track.stop());
+        safeStream = null;
+        safeRecorder = null;
+        startSafeResponse.disabled = !safeResponseConsent.checked;
+        safeResponseStatus.textContent = error instanceof Error ? error.message : "Microphone access is unavailable.";
+      }
+    });
+    stopSafeResponse.addEventListener("click", () => { if (safeRecorder?.state === "recording") safeRecorder.stop(); });
+    reviewSafeResponse.addEventListener("click", async () => {
+      const transcript = safeResponseText.value.trim();
+      if (!safeCoachConsent.checked || !transcript) return;
+      reviewSafeResponse.disabled = true;
+      reviewSafeResponse.textContent = "Getting feedback…";
+      safeResponseFeedback.hidden = true;
+      try {
+        const response = await fetch("/api/coach", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ review_type: "safe_response", lines: [{ role: "user", content: transcript }] }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not review your response.");
+        safeResponseFeedback.dataset.translationSource = safeResponseLanguage.value;
+        safeResponseFeedback.innerHTML = `<h4>Your practice feedback</h4><p>${escapeHtml(data.feedback || "Keep practising a clear, calm boundary and verify independently.")}</p>`;
+        safeResponseFeedback.hidden = false;
+        safeResponseStatus.textContent = "Feedback is ready. This is practice guidance, not a verdict about a real call.";
+      } catch (error) {
+        safeResponseStatus.textContent = error instanceof Error ? error.message : "Could not review your response.";
+      } finally {
+        reviewSafeResponse.textContent = "Review my response";
+        updateSafeReviewReady();
+      }
+    });
+
+    const dubConsent = document.getElementById("dubConsent");
+    const dubButton = document.getElementById("dubScenario");
+    const dubStatus = document.getElementById("dubStatus");
+    const dubOutput = document.getElementById("dubOutput");
+    let dubJobActive = false;
+    dubConsent.addEventListener("change", () => { dubButton.disabled = !dubConsent.checked || dubJobActive; });
+    dubButton.addEventListener("click", async () => {
+      if (!dubConsent.checked) return;
+      dubButton.disabled = true;
+      dubButton.textContent = "Starting Content Studio…";
+      dubOutput.replaceChildren();
+      try {
+        const response = await fetch("/api/dub", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scenario: scenarioSelect.value, target_language_code: document.getElementById("dubLanguage").value, fictional_confirmation: true }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not start Content Studio dubbing.");
+        dubJobActive = true;
+        dubButton.textContent = "Dubbing in progress…";
+        dubStatus.textContent = `${data.message} Job ${data.job_id}.`;
+        const startedAt = Date.now();
+        const poll = async () => {
+          if (Date.now() - startedAt > 15 * 60 * 1000) throw new Error("Dubbing is still processing. Try again later from the Content Studio job history.");
+          const statusResponse = await fetch(`/api/dub-status?job_id=${encodeURIComponent(data.job_id)}`);
+          const statusData = await statusResponse.json();
+          if (!statusResponse.ok) throw new Error(statusData.error || "Could not read dubbing progress.");
+          dubStatus.textContent = `${statusData.current_step || statusData.status} · ${statusData.progress ?? 0}%`;
+          const audio = statusData.exports.find(item => item.type === "audio" && item.status === "completed" && item.download_url);
+          const subtitles = statusData.exports.find(item => item.type === "srt" && item.status === "completed" && item.download_url);
+          if (audio) {
+            const player = document.createElement("audio");
+            player.controls = true;
+            player.src = audio.download_url;
+            player.setAttribute("aria-label", `Dubbed ${data.target_language} fictional practice audio`);
+            dubOutput.append(player);
+            if (subtitles) {
+              const link = document.createElement("a");
+              link.className = "result-link";
+              link.href = subtitles.download_url;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = `Open ${data.target_language} subtitles`;
+              dubOutput.append(link);
+            }
+            dubStatus.textContent = `Content Studio finished the ${data.target_language} dub.`;
+            dubJobActive = false;
+            dubButton.disabled = !dubConsent.checked;
+            dubButton.textContent = "Create dubbed practice clip";
+            return;
+          }
+          if (["failed", "deleted"].includes(statusData.status)) throw new Error(statusData.error || `Dubbing job ${statusData.status}.`);
+          setTimeout(() => poll().catch(error => {
+            dubJobActive = false;
+            dubButton.disabled = !dubConsent.checked;
+            dubButton.textContent = "Create dubbed practice clip";
+            dubStatus.textContent = error.message || "Dubbing status check failed.";
+          }), 15000);
+        };
+        await poll();
+      } catch (error) {
+        dubJobActive = false;
+        dubStatus.textContent = error instanceof Error ? error.message : "Content Studio dubbing failed.";
+      } finally {
+        if (!dubJobActive) {
+          dubButton.disabled = !dubConsent.checked;
+          dubButton.textContent = "Create dubbed practice clip";
+        }
+      }
+    });
+  </script>
+</body>
+</html>
