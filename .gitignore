@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 output.wav
 node_modules/
+.venv/
 web/dist/
 data/*.sqlite3
 data/*.sqlite3-shm

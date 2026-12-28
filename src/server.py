@@ -29,6 +29,7 @@ load_dotenv(PROJECT_ROOT / ".env", override=True)
 AUDIO_DIR = PROJECT_ROOT / "audio"
 DATA_DIR = PROJECT_ROOT / "data"
 DATABASE_PATH = DATA_DIR / "fraudcall_gym.sqlite3"
+STATIC_ROUTE_PREFIXES = ("/web/dist/", "/audio/")
 SESSION_SECONDS = 60 * 60 * 24 * 30
 PASSWORD_ITERATIONS = 600_000
 SCENARIOS = {
@@ -499,6 +500,20 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
             self._proxy_voice_agent("GET")
             return
         super().do_GET()
+
+    def send_head(self):
+        route = urlparse(self.path).path
+        if route in ("/", "/web", "/web/", "/web/dist"):
+            self.send_response(302)
+            self.send_header("Location", "/web/dist/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
+        # Only the built app and generated clips are public; .env, data/, and src/ must never be served.
+        if not route.startswith(STATIC_ROUTE_PREFIXES) or ".." in route:
+            self.send_error(404, "Not found")
+            return None
+        return super().send_head()
 
     def do_POST(self):
         route = urlparse(self.path).path
