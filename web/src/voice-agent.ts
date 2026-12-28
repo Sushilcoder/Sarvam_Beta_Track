@@ -11,15 +11,23 @@ const muteButton = document.querySelector<HTMLButtonElement>("#muteVoiceAgent");
 const status = document.querySelector<HTMLElement>("#voiceAgentStatus");
 const transcript = document.querySelector<HTMLElement>("#voiceTranscript");
 const reviewConsent = document.querySelector<HTMLInputElement>("#coachReviewConsent");
+const translateConsent = document.querySelector<HTMLInputElement>("#coachTranslateConsent");
 const review = document.querySelector<HTMLElement>("#coachReview");
+const siteLanguagePicker = document.querySelector<HTMLSelectElement>("#siteLanguage");
 
-if (!startButton || !stopButton || !muteButton || !status || !transcript || !reviewConsent || !review) {
+if (!startButton || !stopButton || !muteButton || !status || !transcript || !reviewConsent || !translateConsent || !review) {
   throw new Error("Voice practice controls are missing from the page.");
 }
 
 let agent: ConversationAgent | null = null;
 let sessionLines: Array<{ role: string; content: string }> = [];
 let sessionReviewSubmitted = false;
+
+const voiceAgentLanguages: Record<string, string> = {
+  "as-IN": "Assamese", "bn-IN": "Bengali", "en-IN": "English", "gu-IN": "Gujarati",
+  "hi-IN": "Hindi", "kn-IN": "Kannada", "ml-IN": "Malayalam", "mr-IN": "Marathi",
+  "od-IN": "Odia", "pa-IN": "Punjabi", "ta-IN": "Tamil", "te-IN": "Telugu",
+};
 
 function renderState(state: AgentState): void {
   const label = String(state).split(".").pop() ?? "Ready";
@@ -98,6 +106,15 @@ startButton.addEventListener("click", async () => {
   review.classList.remove("show");
   sessionLines = [];
   sessionReviewSubmitted = false;
+  const requestedLanguage = siteLanguagePicker?.value ?? "en-IN";
+  const initialLanguageName = voiceAgentLanguages[requestedLanguage] ?? "English";
+  transcript.dataset.translationSource = voiceAgentLanguages[requestedLanguage] ? requestedLanguage : "en-IN";
+  if (!voiceAgentLanguages[requestedLanguage] && !translateConsent.checked) transcript.setAttribute("data-translation-skip", "");
+  else transcript.removeAttribute("data-translation-skip");
+  const languageNote = document.querySelector<HTMLElement>("#voiceAgentLanguageNote");
+  if (languageNote && !voiceAgentLanguages[requestedLanguage]) {
+    languageNote.textContent = "This language is available for the website and text tools. The live voice coach starts in English because its speech languages are limited to English and 11 supported Indian languages.";
+  }
 
   const nextAgent = new ConversationAgent({
     // The local Python server adds X-API-Key. Never put the Sarvam key here.
@@ -110,6 +127,7 @@ startButton.addEventListener("click", async () => {
       user_identifier: `fraudcall-${crypto.randomUUID()}`,
       user_identifier_type: "custom",
       interaction_type: InteractionType.CALL,
+      initial_language_name: initialLanguageName,
       input_sample_rate: 16000,
       output_sample_rate: 16000,
       agent_variables: { user_name: "Guest" },
@@ -140,6 +158,12 @@ startButton.addEventListener("click", async () => {
       ? `Could not start voice practice: ${error.message}`
       : "Could not start voice practice. Check the server and microphone permission.";
   }
+});
+
+translateConsent.addEventListener("change", () => {
+  if (translateConsent.checked) transcript.removeAttribute("data-translation-skip");
+  else if (transcript.dataset.translationSource === "en-IN" && siteLanguagePicker?.value !== "en-IN") transcript.setAttribute("data-translation-skip", "");
+  siteLanguagePicker?.dispatchEvent(new Event("change"));
 });
 
 stopButton.addEventListener("click", async () => {

@@ -1,0 +1,15 @@
+.git
+.sf
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+node_modules/
+web/dist/
+data/
+audio/
+*.wav
+*.mp3
+*.webm
+*.mp4

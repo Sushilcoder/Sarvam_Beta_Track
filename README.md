@@ -17,6 +17,12 @@ Generation runs only after the user selects **Generate clip with Sarvam**. The s
 
 The portal accepts standard WAV uploads up to 30 seconds and 10 MB. It checks duration in the browser and again on the server. Saaras v4 transcribes in one of 23 supported languages or auto-detects; Sarvam Translate converts non-English transcripts to English for Sarvam 105B and Prism. The result includes the transcript, an explanation, a low/medium/high risk choice with probabilities, and optional Bulbul narration in English or Hindi. Voice origin is always shown as unverified; this flow does not detect human versus AI voices.
 
+## Site language
+
+Use the language selector in the header to translate visible page text, controls, and newly rendered practice feedback into English or any of the 22 supported Indian languages. Sarvam Translate runs through the local server using `SARVAM_API_KEY`; translated UI text is cached in the browser for later visits. Audio analysis, document review, and Dictate language controls follow the selected language where their APIs support it. Bulbul voice playback currently remains English/Hindi, Bulbul audio practice and the language stress lab use their configured voice-language options, and the live voice agent can start in a selected language only when that language is enabled in the Sarvam agent settings.
+
+When the selected site language is outside the live voice agent's speech languages, the coach starts in English. The live transcript is not sent for translation unless the learner checks the separate transcript-translation consent in the voice-coach panel.
+
 Audio analysis uses the Saaras REST endpoint, so clips over 30 seconds are rejected. The other Indian languages can still be transcribed and assessed, but this prototype does not narrate results in all Bulbul languages.
 
 ## Voice practice and language stress test
@@ -24,6 +30,16 @@ Audio analysis uses the Saaras REST endpoint, so clips over 30 seconds are rejec
 The practice page includes a live voice-coach panel powered by the Sarvam Voice Agents Web SDK. It uses the committed agent `Conversatio-261c30ca-987c`, starts from a learner's button click, and supports microphone mute/end controls plus a live transcript. The browser SDK requests a short-lived signed WebSocket URL through the local Python server; the Python server adds `X-API-Key` from `SARVAM_VOICE_AGENT_API_KEY`, so the key is not included in browser files. After a session, the learner can separately opt in to send its text transcript to 105B and Prism for coaching feedback.
 
 The FraudCall Arena adds multiple-choice and generated-audio listening challenges. Correct quiz answers earn 20 points, correct listening answers earn 15, and a perfect three-clue practice answer earns 50. Each consecutive correct challenge adds a streak bonus (up to 25 points); a missed challenge resets the current streak. Each challenge awards points once per UTC day. Guests keep progress in browser storage. Signing up transfers that guest score; signed-in progress is stored in `data/fraudcall_gym.sqlite3` with salted PBKDF2 password hashes and an HttpOnly session cookie. This account store belongs to the local development server, so it does not sync across machines and is not ready for public deployment.
+
+The first FraudCall Arena expansion is the branching **Parcel Fee Trap**: three opening responses lead to different fictional caller reactions, and the learner chooses how to leave the call. Server-side scoring awards 30 points for choosing a safe exit, with the existing streak bonus. The simulator never collects real payment details or codes.
+
+### FraudCall Arena roadmap
+
+1. **Branching call simulation:** implemented.
+2. **Transcript moment review:** implemented. Learners can mark transcript lines that made them pause and compare their notes with the analysis. Saaras currently returns transcript text without word-level timestamps, so moments are shown in spoken order rather than positioned on the audio waveform.
+3. **Confidence check:** implemented. Before analysis, learners can record a first impression and how sure they feel. The page compares it with Prism’s transcript-based result and explains that agreement is not proof. The learner’s impression stays in the browser and is not sent to Sarvam.
+4. **Spoken safe-response practice:** implemented. Dictate transcribes after recording consent; 105B feedback has a separate opt-in.
+5. **Multilingual replay:** replay the same fictional call in another language and compare the clues.
 
 The **Beta model lab** creates an English and selected-language version of a built-in fictional scenario. It uses Sarvam Translate, Bulbul v4 Flash, Saaras v4, Sarvam 105B, and Prism to compare translation, transcription, and warning-sign scores. The learner can optionally make one additional Token Factory comparison with `glm5.3`; this can use Sarvam credits. The results can be copied as a beta report for Cowork or tester notes. The report is copied locally; there is no direct Cowork API integration.
 
@@ -104,6 +120,23 @@ python .\src\server.py
 
 Open `http://localhost:8000/web/dist/` in your browser. Choose a scenario and language, then select **Generate clip with Sarvam** or **Start voice practice**. The browser will ask for microphone access when starting the voice coach. Stop the server with `Ctrl+C`. The server is for local development and is not configured for public deployment.
 
+## Run with Docker
+
+Install Docker Desktop (Windows/macOS) or Docker Engine with the Compose plugin (Linux). From the project root, create and edit the environment file once:
+
+```powershell
+Copy-Item .\.env.example .\.env
+notepad .\.env
+```
+
+Add your Sarvam API keys to `.env`, then build and start the app:
+
+```powershell
+docker compose up --build
+```
+
+Open `http://localhost:8000/web/dist/`. Docker Compose keeps account data in `./data` and generated audio in `./audio` on the host, so those persist when the container is recreated. Stop the app with `Ctrl+C`; remove the container with `docker compose down`. Keep `.env` private. For the live voice coach, allow microphone access in the browser and use a secure browser context: `localhost` is treated as secure for local development. To run on another host, put the app behind HTTPS and use a valid HTTPS origin for microphone access. A production public deployment also needs managed secrets, persistent storage, authentication/security review, and a production-grade web server.
+
 ## Generate and review a clip
 
 1. Choose a scenario and language in the app.
@@ -127,8 +160,8 @@ You can also use `src/generate_speech.py` to generate a clip manually from `inpu
 1. **Practice:** fictional scenarios, generated audio, and local answer feedback. *(Complete.)*
 2. **Multilingual workflow:** Saaras, Translate, 105B, Prism, and Bulbul analysis. *(Complete.)*
 3. **Beta stress lab:** language comparisons, Token Factory review, Dictate reflection, and Cowork-ready reports. *(Implemented; requires API access.)*
-4. **Document and dubbing:** Document AI message review and Content Studio dubbing. *(Implemented; requires API access and credits.)*
-5. **Pilot and polish:** test with a small group, review accessibility, and improve reliability and privacy based on feedback.
+4. **Spoken safe-response practice:** rehearse a short boundary-setting response; Dictate transcribes only after opt-in, and Sarvam 105B gives focused feedback only after a separate transcript opt-in. *(Implemented; requires API access.)*
+5. **Multilingual replay:** extend the safe-response practice and feedback flow across supported languages, then run a small pilot and refine accessibility and reliability.
 
 ## Sarvam documentation
 

@@ -145,6 +145,7 @@ PRACTICE_WARNING_KEYS = {
 }
 
 LISTENING_ANSWER = {"parcel": 0, "bank": 1, "prize": 2}
+ESCAPE_SAFE_CHOICE = {"pay": 1, "verify": 0, "callback": 0}
 
 
 def _translate_to_english(client, text, language_code):
@@ -371,6 +372,15 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
                 correct = correct_count == 3
                 base_points = 50 if correct else 0
                 activity_key = f"practice:{scenario_id}"
+            elif kind == "escape_room":
+                branch = _text(request.get("branch"))
+                selected = request.get("selected")
+                if branch not in ESCAPE_SAFE_CHOICE or not isinstance(selected, int) or isinstance(selected, bool) or selected not in range(2):
+                    self._send_json(400, {"error": "That escape-room choice is not valid."})
+                    return
+                correct = selected == ESCAPE_SAFE_CHOICE[branch]
+                base_points = 30 if correct else 0
+                activity_key = f"escape:{branch}"
             else:
                 self._send_json(400, {"error": "Unknown game activity."})
                 return
@@ -392,8 +402,8 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
             streak = row["streak"] + 1 if correct else 0
             streak_bonus = min(streak, 5) * 5 if correct else 0
             points = base_points + streak_bonus
-            rounds = 1 if kind in ("practice", "listening") else 0
-            correct_answers = 1 if correct and kind in ("quiz", "listening") else 0
+            rounds = 1 if kind in ("practice", "listening", "escape_room") and correct else 0
+            correct_answers = 1 if correct and kind in ("quiz", "listening", "escape_room") else 0
             connection.execute(
                 "UPDATE game_progress SET points = points + ?, streak = ?, best_streak = MAX(best_streak, ?), "
                 "rounds_completed = rounds_completed + ?, correct_answers = correct_answers + ?, updated_at = ? WHERE user_id = ?",
@@ -521,6 +531,8 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
                 self._coach(request)
             elif route == "/api/dictate":
                 self._dictate(request)
+            elif route == "/api/translate-ui":
+                self._translate_ui(request)
             elif route == "/api/document":
                 self._document(request)
             elif route == "/api/dub":
@@ -673,19 +685,24 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         if not transcript:
             self._send_json(400, {"error": "The voice-practice transcript is empty."})
             return
+        safe_response_review = request.get("review_type") == "safe_response"
         client = self._client()
         review = client.chat.completions_v2(
             model="sarvam-105b",
             messages=[
-                {"role": "system", "content": "Review a fictional scam-awareness practice round. Praise warning signs the learner noticed, suggest one missed sign if useful, and give a safe next step. Keep it under 100 words. Never ask for or repeat passwords, OTPs, bank details, or payment information. This is practice guidance, not proof about a real call."},
+                {"role": "system", "content": (
+                    "Give supportive feedback on a learner's spoken safe response to a fictional suspicious call. Check whether they clearly decline sharing a code or payment, end the call, and independently verify through an official contact channel they find themselves. Praise what they did well and suggest at most one concrete improvement. Do not judge accent or language quality. Do not ask for or repeat passwords, OTPs, bank details, or payment information. This is practice guidance, not a verdict about a real call. Keep it under 100 words."
+                    if safe_response_review else
+                    "Review a fictional scam-awareness practice round. Praise warning signs the learner noticed, suggest one missed sign if useful, and give a safe next step. Keep it under 100 words. Never ask for or repeat passwords, OTPs, bank details, or payment information. This is practice guidance, not proof about a real call."
+                )},
                 {"role": "user", "content": transcript},
             ],
             max_tokens=180, temperature=0.2,
         ).choices[0].message.content
-        prism = _risk_check(client, transcript)
+        prism = None if safe_response_review else _risk_check(client, transcript)
         self._send_json(200, {
             "feedback": review or "Review the warning signs and verify callers independently.",
-            "prism": {key: _plain_answer(value) for key, value in prism.items()},
+            "prism": ({key: _plain_answer(value) for key, value in prism.items()} if prism is not None else None),
         })
 
     def _dictate(self, request):
@@ -707,6 +724,31 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         self._send_json(200, {
             "text": response.text, "transcript": response.transcript,
             "degraded": getattr(response, "degraded", None),
+        })
+
+    def _translate_ui(self, request):
+        text = request.get("text")
+        source = request.get("source_language_code", "en-IN")
+        target = request.get("target_language_code")
+        supported = SUPPORTED_DOCUMENT_LANGUAGES
+        if not isinstance(text, str) or not text.strip() or len(text) > 1900:
+            self._send_json(400, {"error": "UI translation text must be between 1 and 1900 characters."})
+            return
+        if not isinstance(source, str) or not isinstance(target, str) or source not in supported or target not in supported:
+            self._send_json(400, {"error": "Choose a supported source and target language."})
+            return
+        if source == target:
+            self._send_json(200, {"translated_text": text, "source_language_code": source})
+            return
+        response = self._client().text.translate(
+            input=text,
+            source_language_code=source,
+            target_language_code=target,
+            model="sarvam-translate:v1",
+        )
+        self._send_json(200, {
+            "translated_text": response.translated_text,
+            "source_language_code": response.source_language_code,
         })
 
     def _document(self, request):
@@ -892,6 +934,10 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
             )
             analysis_text = translated.translated_text
 
+        ui_language = request.get("ui_language_code", "en-IN")
+        if ui_language not in SUPPORTED_DOCUMENT_LANGUAGES:
+            self._send_json(400, {"error": "Choose a supported site language."})
+            return
         completion = client.chat.completions_v2(
             model="sarvam-105b",
             messages=[
@@ -901,7 +947,13 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
             max_tokens=350,
             temperature=0.2,
         )
-        explanation = completion.choices[0].message.content or "No explanation was returned."
+        explanation_english = completion.choices[0].message.content or "No explanation was returned."
+        explanation = explanation_english
+        if ui_language != "en-IN":
+            explanation = client.text.translate(
+                input=explanation[:1900], source_language_code="en-IN",
+                target_language_code=ui_language, model="sarvam-translate:v1",
+            ).translated_text
         decision = client.decisions.create(
             model="sarvam-prism",
             state=analysis_text,
@@ -922,10 +974,10 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
         voice_note = None
         speaker_map = {"en-IN": TTS_LANGUAGES["en-IN"]["speaker"], "hi-IN": TTS_LANGUAGES["hi-IN"]["speaker"]}
         if voice_code in speaker_map:
-            spoken_explanation = explanation
+            spoken_explanation = explanation_english
             if voice_code != "en-IN":
                 translated_explanation = client.text.translate(
-                    input=explanation,
+                    input=explanation_english,
                     source_language_code="en-IN",
                     target_language_code=voice_code,
                     model="sarvam-translate:v1",
@@ -958,9 +1010,11 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
 
 
 def main():
-    server = ThreadingHTTPServer(("127.0.0.1", 8000), FraudCallHandler)
-    print("FraudCall Gym is running at http://localhost:8000/web/dist/")
-    print("This development server is bound to this computer only. Press Ctrl+C to stop.")
+    host = os.environ.get("HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT", "8000"))
+    server = ThreadingHTTPServer((host, port), FraudCallHandler)
+    print(f"FraudCall Gym is running at http://localhost:{port}/web/dist/")
+    print(f"Listening on {host}:{port}. Press Ctrl+C to stop.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
