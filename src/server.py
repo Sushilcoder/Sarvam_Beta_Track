@@ -402,7 +402,7 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
             row = connection.execute("SELECT * FROM game_progress WHERE user_id = ?", (user["id"],)).fetchone()
 
             streak = row["streak"] + 1 if correct else 0
-            streak_bonus = min(streak, 5) * 5 if correct else 0
+            streak_bonus = min(streak - 1, 5) * 5 if correct else 0
             points = base_points + streak_bonus
             rounds = 1 if kind in ("practice", "listening", "escape_room") and correct else 0
             correct_answers = 1 if correct and kind in ("quiz", "listening", "escape_room") else 0

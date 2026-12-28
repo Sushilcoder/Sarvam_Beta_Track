@@ -1494,7 +1494,7 @@
       let awarded = 0;
       if (guestCorrect) {
         gameProgress.streak += 1;
-        const streakBonus = Math.min(gameProgress.streak, 5) * 5;
+        const streakBonus = Math.min(gameProgress.streak - 1, 5) * 5;
         awarded = guestBasePoints + streakBonus;
         gameProgress.points += awarded;
         gameProgress.best_streak = Math.max(gameProgress.best_streak, gameProgress.streak);
