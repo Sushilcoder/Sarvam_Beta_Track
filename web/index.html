@@ -574,6 +574,49 @@
     .auth-mode-switch button[aria-pressed="true"] { color:#e8f5f6; background:#1a3441; }
     #accountStatus { min-height:1.3em; margin:10px 0 0; color:#a9bdc5; font-size:.86rem; }
     #accountStatus.error { color:#ffae9c; }
+    #showAchievements { margin-top:10px; }
+    .reward-dialog { position:relative; width:min(820px,calc(100% - 24px)); max-width:none; max-height:min(92vh,900px); overflow:auto; padding:0; border:1px solid #8f7139; border-radius:25px; color:#f5f5eb; background:radial-gradient(ellipse at 50% 0,#7e612c66,transparent 48%),linear-gradient(155deg,#172431,#0c1520 60%,#171628); box-shadow:0 30px 100px #000b,0 0 80px #e4b34724; }
+    .reward-dialog::backdrop { background:#02060bdb; backdrop-filter:blur(8px); }
+    .reward-content { position:relative; isolation:isolate; padding:clamp(18px,4vw,34px); }
+    .reward-coin-rain { position:absolute; inset:0 0 auto; height:280px; overflow:hidden; pointer-events:none; z-index:-1; }
+    .reward-coin { position:absolute; top:-34px; left:var(--coin-x); width:22px; height:22px; display:grid; place-items:center; border:2px solid #ffedaa; border-radius:50%; color:#704509; background:linear-gradient(145deg,#fff2a7,#d89c28); box-shadow:0 0 18px #f7c9548a; font-size:12px; font-weight:1000; animation:reward-coin-drop 1.8s cubic-bezier(.2,.7,.3,1) var(--coin-delay) both; }
+    .reward-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .reward-kicker { margin:0 0 6px; color:#f2c85d; font-size:.72rem; font-weight:950; letter-spacing:.16em; text-transform:uppercase; }
+    .reward-top h2 { margin:0; color:#fff6d9; font:600 clamp(1.65rem,5vw,2.5rem)/1.08 Georgia,serif; }
+    .reward-top p:not(.reward-kicker) { margin:7px 0 0; color:#aebec6; font-size:.88rem; }
+    .reward-close { flex:0 0 auto; width:40px; height:40px; border:1px solid #665431; border-radius:13px; color:#ffe49b; background:#1a2730; font-size:1.25rem; }
+    .reward-banner { display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px; margin:20px 0 14px; padding:16px 18px; border:1px solid #edca71; border-radius:18px; background:linear-gradient(110deg,#4c3b1d,#2a2b2c 62%,#382840); box-shadow:inset 0 1px #fff4,0 12px 30px #0003; animation:reward-banner-in .48s cubic-bezier(.16,1,.3,1) both; }
+    .reward-banner-label { color:#e9d9b0; font-size:.76rem; font-weight:850; letter-spacing:.09em; text-transform:uppercase; }
+    .reward-banner strong { display:block; color:#fff1b9; font-size:clamp(1.7rem,6vw,3rem); line-height:1; text-shadow:0 0 24px #f5c34269; }
+    .reward-banner small { color:#d2c8ad; }
+    .reward-medal { display:grid; place-items:center; width:76px; height:76px; border:2px solid #ffe7a0; border-radius:50%; color:#704d0c; background:radial-gradient(circle at 35% 25%,#fff8c8,#f0c34b 60%,#ae7119); box-shadow:0 0 30px #f4ca5770,inset 0 2px 6px #fff9; font-size:2rem; animation:reward-medal-in .7s cubic-bezier(.2,1.6,.35,1) .12s both; }
+    .reward-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+    .reward-stat { padding:12px; border:1px solid #334653; border-radius:14px; background:#12202cdd; }
+    .reward-stat span { display:block; color:#95aeb9; font-size:.67rem; font-weight:850; letter-spacing:.1em; text-transform:uppercase; }
+    .reward-stat strong { display:block; margin-top:4px; color:#f3f8f5; font-size:1.05rem; }
+    .reward-stat small { display:block; margin-top:2px; color:#a5b7bb; font-size:.72rem; }
+    .achievement-heading { display:flex; justify-content:space-between; align-items:end; gap:12px; margin:22px 0 10px; }
+    .achievement-heading h3 { margin:0; color:#eaf3f3; font-size:1rem; }
+    .achievement-heading span { color:#a1b1b8; font-size:.75rem; }
+    .achievement-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .achievement-card { display:grid; grid-template-columns:42px minmax(0,1fr); gap:10px; align-items:center; min-width:0; padding:11px; border:1px solid #334651; border-radius:14px; background:#101d28ef; transition:transform .2s,border-color .2s,background .2s; }
+    .achievement-card.is-earned { border-color:#957639; background:linear-gradient(130deg,#342c1e,#17232d); }
+    .achievement-card.is-new { border-color:#f0cb68; box-shadow:0 0 20px #eac45836; animation:reward-card-in .45s cubic-bezier(.16,1,.3,1) both; }
+    .achievement-icon { display:grid; place-items:center; width:40px; height:40px; border:1px solid #45545a; border-radius:12px; color:#9cacb2; background:#17242d; font-size:1.2rem; filter:grayscale(.65); }
+    .is-earned .achievement-icon { color:#47350b; border-color:#edcb73; background:linear-gradient(145deg,#fff0a9,#d8a034); filter:none; }
+    .achievement-copy { min-width:0; }
+    .achievement-copy strong { display:block; color:#e8eeee; font-size:.84rem; }
+    .achievement-copy small { display:block; margin-top:2px; color:#9aaeb5; font-size:.71rem; }
+    .achievement-meter { height:5px; margin-top:7px; overflow:hidden; border-radius:99px; background:#263640; }
+    .achievement-meter i { display:block; width:var(--achievement-progress); height:100%; border-radius:inherit; background:linear-gradient(90deg,#d29732,#ffe695); transition:width .55s cubic-bezier(.2,.8,.2,1); }
+    .achievement-status { display:block; margin-top:4px; color:#d0b96f; font-size:.67rem; font-weight:850; }
+    .reward-actions { display:flex; justify-content:flex-end; margin-top:16px; }
+    @keyframes reward-coin-drop { 0% { opacity:0; transform:translate3d(0,-28px,0) rotate(0) scale(.65); } 15% { opacity:1; } 75% { opacity:1; } 100% { opacity:0; transform:translate3d(var(--coin-drift),300px,0) rotate(480deg) scale(.8); } }
+    @keyframes reward-banner-in { from { opacity:0; transform:translateY(18px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes reward-medal-in { from { opacity:0; transform:scale(.2) rotate(-35deg); } to { opacity:1; transform:scale(1) rotate(0); } }
+    @keyframes reward-card-in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    @media (max-width:540px) { .reward-stats { grid-template-columns:1fr 1fr; } .reward-medal { width:58px; height:58px; font-size:1.5rem; } .achievement-grid { grid-template-columns:1fr; } .reward-banner { padding:13px; } }
+    @media (prefers-reduced-motion:reduce) { .reward-coin,.reward-banner,.reward-medal,.achievement-card.is-new { animation:none; } .achievement-meter i { transition:none; } }
     @media (max-width:960px) { .game-hero { grid-template-columns:1fr; } .account-actions { margin-left:auto; } }
     @media (max-width:760px) { .game-grid,.escape-layout { grid-template-columns:1fr; } .account-actions { flex-wrap:wrap; } }
     @media (max-width:540px) { .account-actions { width:100%; justify-content:flex-start; } .player-stats { gap:6px; } .player-stat { padding:9px; } .player-stat span { font-size:.62rem; } }
@@ -664,7 +707,7 @@
             <div class="player-stat"><span>Current streak</span><strong id="gameStreak">0 ✦</strong></div>
             <div class="player-stat"><span>Best streak</span><strong id="gameBestStreak">0</strong></div>
           </div>
-          <div class="xp-wrap" aria-label="Level progress"><div class="xp-label"><span id="gameLevel">Starter · Level 1</span><span id="xpLabel">0 / 100 XP</span></div><div class="xp-track"><div id="xpFill" class="xp-fill"></div></div></div>
+          <div class="xp-wrap" aria-label="Level progress"><div class="xp-label"><span id="gameLevel">Starter · Level 1</span><span id="xpLabel">0 / 100 XP</span></div><div class="xp-track"><div id="xpFill" class="xp-fill"></div></div><button id="showAchievements" class="btn secondary small" type="button" hidden>🏅 View achievements</button></div>
         </div>
       </div>
 
@@ -975,6 +1018,18 @@
       <p id="accountStatus" role="status" aria-live="polite"></p>
       <button id="accountSubmit" class="btn" type="submit">Create account</button>
     </form>
+  </dialog>
+
+  <dialog id="rewardDialog" class="reward-dialog" aria-labelledby="rewardHeading" aria-describedby="rewardDescription">
+    <div class="reward-content">
+      <div id="rewardCoinRain" class="reward-coin-rain" aria-hidden="true"></div>
+      <div class="reward-top"><div><p class="reward-kicker">FraudCall Gym · achievements</p><h2 id="rewardHeading">Reward unlocked!</h2><p id="rewardDescription">Your safe choices are building a stronger streak.</p></div><button id="closeRewardDialog" class="reward-close" type="button" aria-label="Close rewards">×</button></div>
+      <div class="reward-banner"><div><span class="reward-banner-label">Points earned</span><strong id="rewardPoints">+0</strong><small id="rewardLevelProgress">0 / 100 XP to next level</small></div><div id="rewardMedal" class="reward-medal" aria-hidden="true">★</div></div>
+      <div class="reward-stats"><div class="reward-stat"><span>Total points</span><strong id="rewardTotalPoints">0</strong><small>Saved to your account</small></div><div class="reward-stat"><span>Current streak</span><strong id="rewardCurrentStreak">0 ✦</strong><small>Correct challenges in a row</small></div><div class="reward-stat"><span>Best streak</span><strong id="rewardBestStreak">0</strong><small>Your personal record</small></div></div>
+      <div class="achievement-heading"><h3>Your achievements</h3><span id="achievementCount">0 unlocked</span></div>
+      <div id="achievementGrid" class="achievement-grid"></div>
+      <div class="reward-actions"><button id="rewardDone" class="btn" type="button">Keep training</button></div>
+    </div>
   </dialog>
 
   <script type="module" src="./src/voice-agent.ts"></script>
@@ -1341,6 +1396,68 @@
       completedRounds = gameProgress.rounds_completed || 0;
       updateProgress();
     }
+    const achievementDefinitions = [
+      { id: "first-win", title: "First Safe Win", detail: "Complete a practice or listening round.", icon: "🛡️", key: "rounds_completed", target: 1 },
+      { id: "streak-three", title: "Three in a Row", detail: "Build a streak of 3 correct challenges.", icon: "🔥", key: "best_streak", target: 3 },
+      { id: "clue-finder", title: "Clue Finder", detail: "Collect 100 training points.", icon: "🔎", key: "points", target: 100 },
+      { id: "scam-spotter", title: "Scam Spotter", detail: "Collect 250 training points.", icon: "👁️", key: "points", target: 250 },
+      { id: "call-defender", title: "Call Defender", detail: "Collect 500 training points.", icon: "🏅", key: "points", target: 500 },
+      { id: "safety-champion", title: "Safety Champion", detail: "Collect 1,000 training points.", icon: "🏆", key: "points", target: 1000 },
+    ];
+    function showRewardDialog(reward = {}, previousProgress = gameProgress) {
+      if (!activeUser) return;
+      const progress = reward.progress || gameProgress;
+      const earned = Math.max(0, Number(reward.awarded) || 0);
+      const kindLabels = { quiz: "quick challenge", listening: "listening challenge", practice: "practice round", escape_room: "safe choice" };
+      const newlyUnlocked = achievementDefinitions.filter(item =>
+        (Number(previousProgress[item.key]) || 0) < item.target && (Number(progress[item.key]) || 0) >= item.target,
+      );
+      const heading = document.getElementById("rewardHeading");
+      const description = document.getElementById("rewardDescription");
+      const badgeNames = newlyUnlocked.map(item => item.title);
+      heading.textContent = earned ? (badgeNames.length ? "Achievement unlocked!" : "Great work — reward earned!") : "Your achievements";
+      description.textContent = earned
+        ? `${earned} points for your ${kindLabels[reward.kind] || "safe practice"}${badgeNames.length ? ` · New badge: ${badgeNames.join(", ")}` : ""}`
+        : "Your signed-in progress is saved here. Keep practising to unlock the next badge.";
+      document.getElementById("rewardPoints").textContent = earned ? `+${earned}` : `${Number(progress.points) || 0}`;
+      document.querySelector(".reward-banner-label").textContent = earned ? "Points earned" : "Your point total";
+      const thresholds = [0, 100, 250, 500, 1000];
+      const levelNames = ["Starter", "Clue Finder", "Scam Spotter", "Call Defender", "Safety Champion"];
+      let level = 0;
+      thresholds.forEach((threshold, index) => { if ((Number(progress.points) || 0) >= threshold) level = index; });
+      const floor = thresholds[level];
+      const next = thresholds[level + 1] || thresholds[level] + 500;
+      document.getElementById("rewardLevelProgress").textContent = `${Math.max(0, progress.points - floor)} / ${next - floor} XP · ${levelNames[level]} level ${level + 1}`;
+      document.getElementById("rewardTotalPoints").textContent = String(progress.points || 0);
+      document.getElementById("rewardCurrentStreak").textContent = `${progress.streak || 0} ✦`;
+      document.getElementById("rewardBestStreak").textContent = String(progress.best_streak || 0);
+      const unlockedCount = achievementDefinitions.filter(item => (Number(progress[item.key]) || 0) >= item.target).length;
+      document.getElementById("achievementCount").textContent = `${unlockedCount} / ${achievementDefinitions.length} unlocked`;
+      document.getElementById("achievementGrid").innerHTML = achievementDefinitions.map((item, index) => {
+        const value = Math.max(0, Number(progress[item.key]) || 0);
+        const ratio = Math.min(100, value / item.target * 100);
+        const unlocked = value >= item.target;
+        const isNew = newlyUnlocked.some(achievement => achievement.id === item.id);
+        const status = isNew ? "NEW · Unlocked" : unlocked ? "Unlocked" : `${value} / ${item.target}`;
+        return `<article class="achievement-card${unlocked ? " is-earned" : ""}${isNew ? " is-new" : ""}" style="animation-delay:${Math.min(index * 55, 275)}ms"><span class="achievement-icon" aria-hidden="true">${item.icon}</span><div class="achievement-copy"><strong>${item.title}</strong><small>${item.detail}</small><div class="achievement-meter" role="progressbar" aria-label="${item.title}" aria-valuemin="0" aria-valuemax="${item.target}" aria-valuenow="${Math.min(value, item.target)}" style="--achievement-progress:${ratio}%"><i></i></div><span class="achievement-status">${status}</span></div></article>`;
+      }).join("");
+      const coinRain = document.getElementById("rewardCoinRain");
+      coinRain.replaceChildren();
+      if (earned && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (let index = 0; index < 20; index += 1) {
+          const coin = document.createElement("span");
+          coin.className = "reward-coin";
+          coin.textContent = index % 4 === 0 ? "₹" : "★";
+          coin.style.setProperty("--coin-x", `${Math.random() * 96}%`);
+          coin.style.setProperty("--coin-delay", `${Math.random() * .8}s`);
+          coin.style.setProperty("--coin-drift", `${Math.round(Math.random() * 100 - 50)}px`);
+          coinRain.append(coin);
+        }
+      }
+      document.getElementById("rewardMedal").textContent = badgeNames.length ? "🏆" : "★";
+      const rewardDialog = document.getElementById("rewardDialog");
+      if (!rewardDialog.open) rewardDialog.showModal();
+    }
     function updateAccountUI() {
       const signedIn = Boolean(activeUser);
       document.getElementById("accountName").hidden = !signedIn;
@@ -1348,6 +1465,7 @@
       document.getElementById("loginButton").hidden = signedIn;
       document.getElementById("signupButton").hidden = signedIn;
       document.getElementById("logoutButton").hidden = !signedIn;
+      document.getElementById("showAchievements").hidden = !signedIn;
       document.getElementById("saveNote").textContent = signedIn
         ? `Progress saved to ${activeUser.email}. Correct answers earn points; streak bonuses grow with each correct challenge.`
         : "Playing as a guest. Sign in to save your points and streak to an account.";
@@ -1355,11 +1473,13 @@
     async function awardGame(payload, guestCorrect, guestBasePoints) {
       if (activeUser) {
         try {
+          const previousProgress = { ...gameProgress };
           const response = await fetch("/api/game/award", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
           const data = await response.json();
           if (!response.ok) throw new Error(data.error || "Could not save this answer.");
           gameProgress = data.progress;
           renderGameProgress();
+          if (data.correct && !data.already_awarded && Number(data.awarded) > 0) showRewardDialog({ ...data, kind: payload.kind }, previousProgress);
           return data;
         } catch (error) {
           return { correct: guestCorrect, awarded: 0, error: error instanceof Error ? error.message : "Could not save progress." };
@@ -1388,6 +1508,13 @@
       renderGameProgress();
       return { correct: guestCorrect, awarded, already_awarded: false, progress: gameProgress };
     }
+    document.getElementById("showAchievements").addEventListener("click", () => showRewardDialog({ awarded: 0, progress: gameProgress }));
+    for (const closeButtonId of ["closeRewardDialog", "rewardDone"]) {
+      document.getElementById(closeButtonId).addEventListener("click", () => document.getElementById("rewardDialog").close());
+    }
+    document.getElementById("rewardDialog").addEventListener("click", event => {
+      if (event.target === event.currentTarget) event.currentTarget.close();
+    });
     function renderQuiz() {
       const question = quizQuestions[quizIndex];
       selectedQuizAnswer = null;

@@ -33,6 +33,8 @@ The FraudCall Arena adds multiple-choice and generated-audio listening challenge
 
 The first FraudCall Arena expansion is the branching **Parcel Fee Trap**: three opening responses lead to different fictional caller reactions, and the learner chooses how to leave the call. Server-side scoring awards 30 points for choosing a safe exit, with the existing streak bonus. The simulator never collects real payment details or codes.
 
+Signed-in learners see an animated reward and achievements dialog after a newly awarded correct challenge. It shows the points earned, current and best streak, level progress, and account-derived badges for safe rounds, streaks, and point milestones. The same achievement panel is available from the Arena level display. Guests continue to see their existing progress UI without the account reward dialog.
+
 ### FraudCall Arena roadmap
 
 1. **Branching call simulation:** implemented.
