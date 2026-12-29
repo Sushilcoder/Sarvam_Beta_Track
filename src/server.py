@@ -249,8 +249,16 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
             "INSERT INTO sessions(token_hash, user_id, expires_at) VALUES (%s, %s, now() + make_interval(secs => %s))",
             (hashlib.sha256(token.encode("utf-8")).hexdigest(), user_id, SESSION_SECONDS),
         )
-        secure = "; Secure" if self.headers.get("X-Forwarded-Proto", "").lower() == "https" else ""
-        return f"fcg_session={token}; HttpOnly; SameSite=Lax; Path=/; Max-Age={SESSION_SECONDS}{secure}"
+        return f"fcg_session={token}; {self._session_cookie_attributes()}; Max-Age={SESSION_SECONDS}"
+
+    def _session_cookie_attributes(self):
+        if self.headers.get("X-Forwarded-Proto", "").lower() != "https":
+            return "HttpOnly; SameSite=Lax; Path=/"
+        if os.environ.get("VERCEL"):
+            return "HttpOnly; SameSite=Lax; Path=/; Secure"
+        # The v0 preview embeds this server in a cross-site iframe, where Lax cookies are never sent.
+        # POSTs still require a same-origin Origin header, so this does not open state-changing CSRF.
+        return "HttpOnly; SameSite=None; Path=/; Secure; Partitioned"
 
     def _auth_signup(self, request):
         name = _text(request.get("name"))
@@ -317,7 +325,7 @@ class FraudCallHandler(SimpleHTTPRequestHandler):
                 cookies.load(self.headers.get("Cookie", ""))
                 token = cookies.get("fcg_session").value
                 connection.execute("DELETE FROM sessions WHERE token_hash = %s", (hashlib.sha256(token.encode("utf-8")).hexdigest(),))
-        self._send_json(200, {"ok": True}, {"Set-Cookie": "fcg_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0"})
+        self._send_json(200, {"ok": True}, {"Set-Cookie": f"fcg_session=; {self._session_cookie_attributes()}; Max-Age=0"})
 
     def _get_progress(self):
         with _database() as connection:
